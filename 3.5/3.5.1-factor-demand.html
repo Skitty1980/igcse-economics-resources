@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3.5.1 Demand for Factors of Production — Practice Activity</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap');
+
+  :root {
+    --navy: #1a2744;
+    --teal: #0d9488;
+    --cream: #faf8f4;
+    --gold: #d4a843;
+    --light-teal: #e0f5f3;
+    --light-navy: #2d3f5e;
+    --border: #d1d5db;
+    --correct: #059669;
+    --incorrect: #dc2626;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    line-height: 1.6;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  header {
+    background: var(--navy);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  header .subtitle {
+    font-size: 0.9rem;
+    color: #94a3b8;
+  }
+
+  header .ref {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .section h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.25rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .section .time {
+    font-size: 0.8rem;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .scenario {
+    background: var(--light-teal);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--teal);
+  }
+
+  .scenario p {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+
+  .scenario .number {
+    font-weight: 700;
+    color: var(--teal);
+    margin-right: 6px;
+  }
+
+  select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 6px 12px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--navy);
+    cursor: pointer;
+    min-width: 260px;
+  }
+
+  select:focus { border-color: var(--teal); outline: none; }
+
+  .feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .feedback.correct {
+    display: block;
+    background: #d1fae5;
+    color: var(--correct);
+  }
+
+  .feedback.incorrect {
+    display: block;
+    background: #fee2e2;
+    color: var(--incorrect);
+  }
+
+  .question-block {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+
+  .question-block .marks {
+    float: right;
+    background: var(--navy);
+    color: white;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .question-block p {
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+  }
+
+  .answer-lines {
+    border-bottom: 1px dashed var(--border);
+    height: 28px;
+    margin-bottom: 4px;
+  }
+
+  .reveal-btn {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .reveal-btn:hover { background: #0f766e; }
+
+  .model-answer {
+    display: none;
+    margin-top: 12px;
+    padding: 14px 18px;
+    background: var(--light-teal);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    border-left: 4px solid var(--teal);
+  }
+
+  .model-answer strong { color: var(--teal); }
+
+  .scaffold {
+    margin: 12px 0;
+  }
+
+  .scaffold-label {
+    font-weight: 700;
+    color: var(--teal);
+    font-size: 0.9rem;
+    margin-top: 10px;
+    margin-bottom: 2px;
+  }
+
+  .scaffold-hint {
+    font-weight: 400;
+    color: #6b7280;
+    font-size: 0.8rem;
+  }
+
+  .drag-terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    min-height: 44px;
+  }
+
+  .drag-term {
+    background: var(--navy);
+    color: white;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: grab;
+    user-select: none;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .drag-term:active { cursor: grabbing; transform: scale(1.05); }
+  .drag-term.dragging { opacity: 0.4; }
+
+  .drop-defs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .drop-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .drop-zone {
+    min-height: 40px;
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    padding: 4px;
+  }
+
+  .drop-zone.dragover {
+    border-color: var(--teal);
+    background: var(--light-teal);
+  }
+
+  .drop-zone.has-term {
+    border-style: solid;
+    border-color: var(--teal);
+    background: var(--light-teal);
+  }
+
+  .drop-zone.correct {
+    border-color: var(--correct);
+    background: #d1fae5;
+  }
+
+  .drop-zone.wrong {
+    border-color: var(--incorrect);
+    background: #fee2e2;
+  }
+
+  .drop-zone .drag-term {
+    margin: 0;
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+
+  .drop-placeholder {
+    color: #9ca3af;
+    font-size: 0.8rem;
+    font-style: italic;
+  }
+
+  .drop-label {
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .check-all-btn {
+    display: block;
+    margin: 20px auto 0;
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .check-all-btn:hover { background: var(--light-navy); }
+
+  .score-display {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--teal);
+    margin-top: 12px;
+    display: none;
+  }
+
+  @media print {
+    body { padding: 12px; }
+    header { background: white; color: var(--navy); border: 2px solid var(--navy); }
+    header .subtitle { color: #666; }
+    .reveal-btn, .check-all-btn { display: none !important; }
+    .model-answer { display: none !important; }
+    .feedback { display: none !important; }
+    select { border: 1px solid #999; }
+    .scenario { background: #f5f5f5; border-left-color: #999; }
+    .answer-lines { height: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Demand for Factors of Production</h1>
+  <div class="subtitle">IGCSE Economics 0455 — Practice Activity</div>
+  <span class="ref">Syllabus 3.5.1</span>
+</header>
+
+<!-- PART 1: SCENARIO SORTING -->
+<div class="section">
+  <h2>Part 1: What's Driving Factor Demand?</h2>
+  <div class="time">5-7 minutes &bull; Read each scenario, then select the influence on factor demand</div>
+
+  <div class="scenario">
+    <p><span class="number">1.</span> VinFast has seen a huge increase in orders for its electric scooters across Vietnam. As a result, the company is hiring 500 new assembly line workers at its Hai Phong factory.</p>
+    <select onchange="checkScenario(this, 'demand')" data-answer="demand">
+      <option value="">— Select the influence —</option>
+      <option value="demand">Demand for the product (derived demand)</option>
+      <option value="price">Price of factors of production</option>
+      <option value="availability">Availability of factors</option>
+      <option value="productivity">Productivity of labour</option>
+    </select>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">2.</span> A garment factory in Ho Chi Minh City has replaced 30% of its sewing workers with automated cutting machines. The factory owner says wages have risen 15% in the past two years, making machines more cost-effective.</p>
+    <select onchange="checkScenario(this, 'price')" data-answer="price">
+      <option value="">— Select the influence —</option>
+      <option value="demand">Demand for the product (derived demand)</option>
+      <option value="price">Price of factors of production</option>
+      <option value="availability">Availability of factors</option>
+      <option value="productivity">Productivity of labour</option>
+    </select>
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">3.</span> Samsung has expanded its smartphone factory in Thai Nguyen province because Vietnam has a large supply of young, trainable workers willing to work for competitive wages compared to South Korea.</p>
+    <select onchange="checkScenario(this, 'availability')" data-answer="availability">
+      <option value="">— Select the influence —</option>
+      <option value="demand">Demand for the product (derived demand)</option>
+      <option value="price">Price of factors of production</option>
+      <option value="availability">Availability of factors</option>
+      <option value="productivity">Productivity of labour</option>
+    </select>
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">4.</span> A coffee processing company in the Central Highlands sent its workers on a two-week training programme. After the training, each worker could sort and grade 40% more coffee beans per hour. The company is now looking to hire more of these trained workers.</p>
+    <select onchange="checkScenario(this, 'productivity')" data-answer="productivity">
+      <option value="">— Select the influence —</option>
+      <option value="demand">Demand for the product (derived demand)</option>
+      <option value="price">Price of factors of production</option>
+      <option value="availability">Availability of factors</option>
+      <option value="productivity">Productivity of labour</option>
+    </select>
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">5.</span> Global demand for seafood has fallen sharply after a health scare. Several fish processing plants in the Mekong Delta have laid off workers because fewer orders are coming in.</p>
+    <select onchange="checkScenario(this, 'demand')" data-answer="demand">
+      <option value="">— Select the influence —</option>
+      <option value="demand">Demand for the product (derived demand)</option>
+      <option value="price">Price of factors of production</option>
+      <option value="availability">Availability of factors</option>
+      <option value="productivity">Productivity of labour</option>
+    </select>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">6.</span> A tech startup in Da Nang struggles to find experienced software developers. The few available programmers demand very high salaries, so the company is considering outsourcing development to India where skilled developers are more readily available.</p>
+    <select onchange="checkScenario(this, 'availability')" data-answer="availability">
+      <option value="">— Select the influence —</option>
+      <option value="demand">Demand for the product (derived demand)</option>
+      <option value="price">Price of factors of production</option>
+      <option value="availability">Availability of factors</option>
+      <option value="productivity">Productivity of labour</option>
+    </select>
+    <div class="feedback" id="fb6"></div>
+  </div>
+</div>
+
+<!-- PART 2: EXPLAIN THE LINK -->
+<div class="section">
+  <h2>Part 2: Explain the Link</h2>
+  <div class="time">8-10 minutes &bull; Answer in full sentences using the Point &rarr; Explain &rarr; Link structure</div>
+
+  <div class="question-block">
+    <span class="marks">[3]</span>
+    <p><strong>Question 1:</strong> Explain why the demand for rubber plantation workers in Vietnam might fall if global car manufacturers switch from rubber tyres to synthetic alternatives.</p>
+    <div class="scaffold">
+      <div class="scaffold-label">Point</div>
+      <div class="scaffold-starter">The demand for rubber plantation workers is an example of <span class="blank"></span> demand because...</div>
+      <div class="answer-lines"></div>
+      <div class="scaffold-label">Explain</div>
+      <div class="scaffold-starter">If car manufacturers switch to synthetic tyres, the demand for natural rubber will <span class="blank"></span>. This means the plantations will need to produce <span class="blank"></span> rubber, so they will need...</div>
+      <div class="answer-lines"></div>
+      <div class="scaffold-label">Link back to factor demand</div>
+      <div class="scaffold-starter">Therefore, the demand for workers (a factor of production) falls because the demand for the <span class="blank"></span> they help produce has decreased.</div>
+      <div class="answer-lines"></div>
+    </div>
+    <button class="reveal-btn" onclick="toggleAnswer('ans1')">Show Model Answer</button>
+    <div class="model-answer" id="ans1">
+      <strong>Point:</strong> The demand for rubber plantation workers is a derived demand — it depends on the demand for natural rubber. <br>
+      <strong>Explain:</strong> If car manufacturers switch to synthetic alternatives, the demand for natural rubber will fall. This means rubber plantations will need to produce less rubber. <br>
+      <strong>Link:</strong> As production falls, fewer workers are needed on the plantations, so the demand for this factor of production (labour) decreases.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <span class="marks">[3]</span>
+    <p><strong>Question 2:</strong> Explain why a shoe factory might choose to replace some of its workers with machines.</p>
+    <div class="scaffold">
+      <div class="scaffold-label">Point</div>
+      <div class="scaffold-starter">If the price of labour (wages) has <span class="blank"></span>, the factory will look for a <span class="blank"></span> alternative...</div>
+      <div class="answer-lines"></div>
+      <div class="scaffold-label">Explain</div>
+      <div class="scaffold-starter">Machines have a high cost to buy, but in the long run they can produce each pair of shoes at a <span class="blank"></span> cost per unit than paying workers higher wages. The firm is substituting <span class="blank"></span> for labour...</div>
+      <div class="answer-lines"></div>
+      <div class="scaffold-label">Link back to factor demand</div>
+      <div class="scaffold-starter">This means the demand for labour <span class="blank"></span> and the demand for capital <span class="blank"></span>, because the relative price of the factors of production has changed.</div>
+      <div class="answer-lines"></div>
+    </div>
+    <button class="reveal-btn" onclick="toggleAnswer('ans2')">Show Model Answer</button>
+    <div class="model-answer" id="ans2">
+      <strong>Point:</strong> If the price of labour (wages) rises, the factory may look for cheaper alternatives. <br>
+      <strong>Explain:</strong> Machines may have a high initial cost but lower long-term costs per unit of output compared to paying higher wages to workers. The firm substitutes capital for labour. <br>
+      <strong>Link:</strong> This reduces the demand for the labour factor of production and increases the demand for capital, because the relative price of factors has changed.
+    </div>
+  </div>
+
+  <div class="question-block">
+    <span class="marks">[3]</span>
+    <p><strong>Question 3:</strong> Explain how a firm investing in staff training could lead to an increase in its demand for workers.</p>
+    <div class="scaffold">
+      <div class="scaffold-label">Point</div>
+      <div class="scaffold-starter">Training increases the <span class="blank"></span> of workers, which means each worker can produce <span class="blank"></span> output per hour...</div>
+      <div class="answer-lines"></div>
+      <div class="scaffold-label">Explain</div>
+      <div class="scaffold-starter">When workers produce more output, each worker earns <span class="blank"></span> revenue for the firm compared to their wage cost. This makes hiring extra workers more <span class="blank"></span> for the firm...</div>
+      <div class="answer-lines"></div>
+      <div class="scaffold-label">Link back to factor demand</div>
+      <div class="scaffold-starter">Therefore, the firm's demand for labour <span class="blank"></span> because the productivity of this factor of production has risen.</div>
+      <div class="answer-lines"></div>
+    </div>
+    <button class="reveal-btn" onclick="toggleAnswer('ans3')">Show Model Answer</button>
+    <div class="model-answer" id="ans3">
+      <strong>Point:</strong> Training increases the productivity of workers — they can produce more output per hour. <br>
+      <strong>Explain:</strong> More productive workers generate more revenue for the firm relative to their cost. This makes hiring additional workers more profitable. <br>
+      <strong>Link:</strong> Because each worker now contributes more to output, the firm has an incentive to increase its demand for labour, as the productivity of this factor of production has risen.
+    </div>
+  </div>
+</div>
+
+<!-- PART 3: KEY TERMS MATCH -->
+<div class="section">
+  <h2>Part 3: Quick-Fire Key Terms</h2>
+  <div class="time">3 minutes &bull; Match each term to its definition</div>
+
+  <p style="font-size:0.85rem; color:#6b7280; margin-bottom:12px;">Drag each numbered term onto the correct lettered definition.</p>
+  <div id="matchGame">
+    <div class="drag-terms" id="dragTerms">
+      <div class="drag-term" draggable="true" data-term="derived">1. Derived demand</div>
+      <div class="drag-term" draggable="true" data-term="labour">2. Labour-intensive</div>
+      <div class="drag-term" draggable="true" data-term="capital">3. Capital-intensive</div>
+      <div class="drag-term" draggable="true" data-term="productivity">4. Productivity</div>
+      <div class="drag-term" draggable="true" data-term="factors">5. Factors of production</div>
+    </div>
+    <div class="drop-defs">
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="derived"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">A. Demand for a factor of production that comes from demand for the product it helps make</div>
+      </div>
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="labour"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">B. Production that relies mainly on human workers rather than machines</div>
+      </div>
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="capital"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">C. Production that relies mainly on machinery and technology rather than workers</div>
+      </div>
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="productivity"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">D. Output per worker per unit of time</div>
+      </div>
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="factors"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">E. Land, labour, capital, and enterprise — the resources needed to produce goods and services</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="check-all-btn" onclick="checkMatches()">Check My Answers</button>
+  <div class="score-display" id="matchScore"></div>
+</div>
+
+<script>
+  // Part 1: Scenario checking
+  const explanations = {
+    demand: "Derived demand — the demand for workers depends on the demand for the product they help produce.",
+    price: "Price of factors — when one factor becomes more expensive, firms may substitute it with a cheaper alternative.",
+    availability: "Availability of factors — an abundant supply of a factor makes it easier and cheaper to hire, increasing demand.",
+    productivity: "Productivity of labour — more productive workers generate more output per unit of cost, making them more desirable to hire."
+  };
+
+  function checkScenario(select, correctAnswer) {
+    const feedback = select.parentElement.querySelector('.feedback');
+    const chosen = select.value;
+    if (!chosen) { feedback.style.display = 'none'; return; }
+
+    if (chosen === correctAnswer) {
+      feedback.className = 'feedback correct';
+      feedback.textContent = '✓ Correct! ' + explanations[correctAnswer];
+    } else {
+      feedback.className = 'feedback incorrect';
+      feedback.textContent = '✗ Not quite. Think again — ' + explanations[correctAnswer];
+    }
+  }
+
+  // Part 2: Toggle model answers
+  function toggleAnswer(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    if (el.style.display === 'block') {
+      el.style.display = 'none';
+      btn.textContent = 'Show Model Answer';
+    } else {
+      el.style.display = 'block';
+      btn.textContent = 'Hide Model Answer';
+    }
+  }
+
+  // Part 3: Drag and drop matching
+  let draggedEl = null;
+
+  document.querySelectorAll('.drag-term').forEach(term => {
+    term.addEventListener('dragstart', e => {
+      draggedEl = term;
+      term.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    term.addEventListener('dragend', () => {
+      term.classList.remove('dragging');
+      draggedEl = null;
+    });
+  });
+
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', e => {
+      e.preventDefault();
+      zone.classList.add('dragover');
+    });
+    zone.addEventListener('dragleave', () => {
+      zone.classList.remove('dragover');
+    });
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      if (!draggedEl) return;
+
+      // If zone already has a term, return it to the term bank
+      const existing = zone.querySelector('.drag-term');
+      if (existing) {
+        document.getElementById('dragTerms').appendChild(existing);
+      }
+
+      // Hide placeholder, add the dragged term
+      const placeholder = zone.querySelector('.drop-placeholder');
+      if (placeholder) placeholder.style.display = 'none';
+      zone.appendChild(draggedEl);
+      zone.classList.add('has-term');
+      zone.classList.remove('correct', 'wrong');
+    });
+  });
+
+  // Allow dragging terms back out of drop zones to the term bank
+  document.getElementById('dragTerms').addEventListener('dragover', e => {
+    e.preventDefault();
+  });
+  document.getElementById('dragTerms').addEventListener('drop', e => {
+    e.preventDefault();
+    if (draggedEl) {
+      document.getElementById('dragTerms').appendChild(draggedEl);
+      // Restore the drop zone placeholder
+      const zones = document.querySelectorAll('.drop-zone');
+      zones.forEach(z => {
+        if (!z.querySelector('.drag-term')) {
+          z.classList.remove('has-term', 'correct', 'wrong');
+          const ph = z.querySelector('.drop-placeholder');
+          if (ph) ph.style.display = '';
+        }
+      });
+    }
+  });
+
+  function checkMatches() {
+    const zones = document.querySelectorAll('.drop-zone');
+    let correct = 0;
+    zones.forEach(zone => {
+      zone.classList.remove('correct', 'wrong');
+      const term = zone.querySelector('.drag-term');
+      if (term) {
+        if (term.dataset.term === zone.dataset.answer) {
+          zone.classList.add('correct');
+          correct++;
+        } else {
+          zone.classList.add('wrong');
+        }
+      }
+    });
+    const score = document.getElementById('matchScore');
+    score.style.display = 'block';
+    score.textContent = correct + '/5 correct' + (correct === 5 ? ' — Excellent!' : correct >= 3 ? ' — Good effort, try moving the red ones.' : ' — Have another go — drag the red ones back and try again!');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3.5.3 Production and Productivity — Practice Activity</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap');
+
+  :root {
+    --navy: #1a2744;
+    --teal: #0d9488;
+    --cream: #faf8f4;
+    --gold: #d4a843;
+    --light-teal: #e0f5f3;
+    --light-navy: #2d3f5e;
+    --border: #d1d5db;
+    --correct: #059669;
+    --incorrect: #dc2626;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    line-height: 1.6;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  header {
+    background: var(--navy);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  header .subtitle {
+    font-size: 0.9rem;
+    color: #94a3b8;
+  }
+
+  header .ref {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .exam-trap {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 8px;
+    margin-left: 6px;
+  }
+
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .section h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.25rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .section .time {
+    font-size: 0.8rem;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .trap-banner {
+    background: #fffbeb;
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    color: #78350f;
+    margin-bottom: 16px;
+  }
+
+  .trap-banner strong { color: #92400e; }
+
+  .scenario {
+    background: var(--light-teal);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--teal);
+  }
+
+  .scenario p {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+
+  .scenario .number {
+    font-weight: 700;
+    color: var(--teal);
+    margin-right: 6px;
+  }
+
+  select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 6px 12px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--navy);
+    cursor: pointer;
+    min-width: 200px;
+  }
+
+  select:focus { border-color: var(--teal); outline: none; }
+
+  .feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .feedback.correct {
+    display: block;
+    background: #d1fae5;
+    color: var(--correct);
+  }
+
+  .feedback.incorrect {
+    display: block;
+    background: #fee2e2;
+    color: var(--incorrect);
+  }
+
+  /* Part 2: Calculation table */
+  .table-container {
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th {
+    background: var(--navy);
+    color: white;
+    padding: 10px 14px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  th:first-child { text-align: left; }
+
+  td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  td:first-child { text-align: left; font-weight: 500; }
+
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .calc-blank {
+    background: #fffbeb;
+    border: 2px dashed var(--gold);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-style: italic;
+    color: #92400e;
+    font-size: 0.82rem;
+    display: inline-block;
+    min-width: 70px;
+  }
+
+  .calc-given {
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .question-block {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    margin-top: 16px;
+  }
+
+  .question-block .marks {
+    float: right;
+    background: var(--navy);
+    color: white;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .question-block p {
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+  }
+
+  .sub-question {
+    margin-bottom: 14px;
+  }
+
+  .sub-question .sub-label {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+
+  .answer-lines {
+    border-bottom: 1px dashed var(--border);
+    height: 28px;
+    margin-bottom: 4px;
+  }
+
+  .reveal-btn {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .reveal-btn:hover { background: #0f766e; }
+
+  .model-answer {
+    display: none;
+    margin-top: 12px;
+    padding: 14px 18px;
+    background: var(--light-teal);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    border-left: 4px solid var(--teal);
+  }
+
+  .model-answer strong { color: var(--teal); }
+
+  .trap-highlight {
+    background: #fffbeb;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: #78350f;
+  }
+
+  .trap-highlight strong { color: #92400e; }
+
+  /* Part 3: Scaffolded question */
+  .scaffold {
+    margin: 12px 0;
+  }
+
+  .scaffold-label {
+    font-weight: 700;
+    color: var(--teal);
+    font-size: 0.9rem;
+    margin-top: 10px;
+    margin-bottom: 2px;
+  }
+
+  .scaffold-starter {
+    font-size: 0.9rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .blank {
+    display: inline-block;
+    min-width: 80px;
+    border-bottom: 2px solid var(--navy);
+    margin: 0 3px;
+    vertical-align: bottom;
+  }
+
+  /* Part 4: Drag and drop */
+  .drag-terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    min-height: 44px;
+  }
+
+  .drag-term {
+    background: var(--navy);
+    color: white;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: grab;
+    user-select: none;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .drag-term:active { cursor: grabbing; transform: scale(1.05); }
+  .drag-term.dragging { opacity: 0.4; }
+
+  .drop-defs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .drop-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .drop-zone {
+    min-height: 40px;
+    border: 2px dashed var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    padding: 4px;
+  }
+
+  .drop-zone.dragover {
+    border-color: var(--teal);
+    background: var(--light-teal);
+  }
+
+  .drop-zone.has-term {
+    border-style: solid;
+    border-color: var(--teal);
+    background: var(--light-teal);
+  }
+
+  .drop-zone.correct {
+    border-color: var(--correct);
+    background: #d1fae5;
+  }
+
+  .drop-zone.wrong {
+    border-color: var(--incorrect);
+    background: #fee2e2;
+  }
+
+  .drop-zone .drag-term {
+    margin: 0;
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+
+  .drop-placeholder {
+    color: #9ca3af;
+    font-size: 0.8rem;
+    font-style: italic;
+  }
+
+  .drop-label {
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .check-all-btn {
+    display: block;
+    margin: 20px auto 0;
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .check-all-btn:hover { background: var(--light-navy); }
+
+  .score-display {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--teal);
+    margin-top: 12px;
+    display: none;
+  }
+
+  @media print {
+    body { padding: 12px; }
+    header { background: white; color: var(--navy); border: 2px solid var(--navy); }
+    header .subtitle { color: #666; }
+    .reveal-btn, .check-all-btn { display: none !important; }
+    .model-answer { display: none !important; }
+    .feedback { display: none !important; }
+    select { border: 1px solid #999; }
+    .scenario { background: #f5f5f5; border-left-color: #999; }
+    .answer-lines { height: 36px; }
+    .calc-blank { background: #fff; border: 1px dashed #999; color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Production and Productivity</h1>
+  <div class="subtitle">IGCSE Economics 0455 — Practice Activity</div>
+  <span class="ref">Syllabus 3.5.3</span>
+  <span class="exam-trap">Examiner Trap Alert</span>
+</header>
+
+<!-- PART 1: PRODUCTION OR PRODUCTIVITY -->
+<div class="section">
+  <h2>Part 1: Production or Productivity?</h2>
+  <div class="time">5-7 minutes &bull; Read each statement carefully — classify it as describing PRODUCTION or PRODUCTIVITY</div>
+
+  <div class="trap-banner">
+    <strong>Key distinction:</strong> Production = total output (how much is made). Productivity = output per worker per hour (how efficiently it is made). A firm can make MORE stuff simply by hiring more workers — that is higher production, NOT higher productivity.
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">1.</span> A Hanoi bakery hired 5 extra bakers and now produces 300 more loaves of bread each day.</p>
+    <select onchange="checkPP(this, 'production', 'fb1')">
+      <option value="">— Production or Productivity? —</option>
+      <option value="production">Production</option>
+      <option value="productivity">Productivity</option>
+    </select>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">2.</span> After completing a training course, each baker at the same Hanoi bakery can now make 15 loaves per hour instead of 10 loaves per hour.</p>
+    <select onchange="checkPP(this, 'productivity', 'fb2')">
+      <option value="">— Production or Productivity? —</option>
+      <option value="production">Production</option>
+      <option value="productivity">Productivity</option>
+    </select>
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">3.</span> VinFast opened a second car factory in Da Nang, doubling the total number of electric vehicles it produces per year.</p>
+    <select onchange="checkPP(this, 'production', 'fb3')">
+      <option value="">— Production or Productivity? —</option>
+      <option value="production">Production</option>
+      <option value="productivity">Productivity</option>
+    </select>
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">4.</span> After installing new robotic welding arms, the Hai Phong VinFast factory produces the same number of cars as before, but with 20% fewer workers.</p>
+    <select onchange="checkPP(this, 'productivity', 'fb4')">
+      <option value="">— Production or Productivity? —</option>
+      <option value="production">Production</option>
+      <option value="productivity">Productivity</option>
+    </select>
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">5.</span> A garment factory in Ho Chi Minh City received a large export order and put workers on overtime. Total output increased from 2,000 to 3,500 shirts per week.</p>
+    <select onchange="checkPP(this, 'production', 'fb5')">
+      <option value="">— Production or Productivity? —</option>
+      <option value="production">Production</option>
+      <option value="productivity">Productivity</option>
+    </select>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">6.</span> A Vinamilk dairy plant introduced a new automated filling system. Each worker now oversees the processing of 500 litres of milk per hour, up from 200 litres per hour.</p>
+    <select onchange="checkPP(this, 'productivity', 'fb6')">
+      <option value="">— Production or Productivity? —</option>
+      <option value="production">Production</option>
+      <option value="productivity">Productivity</option>
+    </select>
+    <div class="feedback" id="fb6"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">7.</span> A rice farm in the Mekong Delta hired 15 seasonal workers at harvest time. The farm collected 80 tonnes of rice in total this season.</p>
+    <select onchange="checkPP(this, 'production', 'fb7')">
+      <option value="">— Production or Productivity? —</option>
+      <option value="production">Production</option>
+      <option value="productivity">Productivity</option>
+    </select>
+    <div class="feedback" id="fb7"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">8.</span> A software company in Da Nang sent its coders on an advanced training programme. After the programme, each developer completes 8 features per month instead of 5.</p>
+    <select onchange="checkPP(this, 'productivity', 'fb8')">
+      <option value="">— Production or Productivity? —</option>
+      <option value="production">Production</option>
+      <option value="productivity">Productivity</option>
+    </select>
+    <div class="feedback" id="fb8"></div>
+  </div>
+</div>
+
+<!-- PART 2: CALCULATION EXERCISE -->
+<div class="section">
+  <h2>Part 2: Calculation — Minh Furniture Factory</h2>
+  <div class="time">8-10 minutes &bull; Use the data to calculate production and productivity, then answer the questions below</div>
+
+  <div class="trap-banner">
+    <strong>Watch out:</strong> This exercise contains the classic Cambridge examiner trap. Look carefully — the month with the highest total production is NOT the month with the highest productivity. Think carefully about why.
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Measure</th>
+          <th>Month 1 (March)</th>
+          <th>Month 2 (April)</th>
+          <th>Month 3 (May)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Number of workers</td>
+          <td class="calc-given">10</td>
+          <td class="calc-given">10</td>
+          <td class="calc-given">20</td>
+        </tr>
+        <tr>
+          <td>Hours worked per worker per month</td>
+          <td class="calc-given">160</td>
+          <td class="calc-given">160</td>
+          <td class="calc-given">160</td>
+        </tr>
+        <tr>
+          <td>Total chairs produced</td>
+          <td class="calc-given">800</td>
+          <td class="calc-given">960</td>
+          <td class="calc-given">1,280</td>
+        </tr>
+        <tr>
+          <td><strong>Total production (chairs per month)</strong></td>
+          <td><span class="calc-blank">calculate</span></td>
+          <td><span class="calc-blank">calculate</span></td>
+          <td><span class="calc-blank">calculate</span></td>
+        </tr>
+        <tr>
+          <td><strong>Productivity (chairs per worker per hour)</strong></td>
+          <td><span class="calc-blank">calculate</span></td>
+          <td><span class="calc-blank">calculate</span></td>
+          <td><span class="calc-blank">calculate</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="question-block">
+    <p style="font-weight:700; margin-bottom:12px;">Answer these questions — write on paper, then reveal the answers:</p>
+
+    <div class="sub-question">
+      <div class="sub-label">(a) What is the total production (total chairs produced) in each month?</div>
+      <div class="answer-lines"></div>
+    </div>
+    <div class="sub-question">
+      <div class="sub-label">(b) Calculate the productivity (chairs per worker per hour) for each month. Show your working.</div>
+      <div class="answer-lines"></div>
+      <div class="answer-lines"></div>
+    </div>
+    <div class="sub-question">
+      <div class="sub-label">(c) Which month had the highest productivity? Explain why this might seem surprising.</div>
+      <div class="answer-lines"></div>
+      <div class="answer-lines"></div>
+    </div>
+
+    <button class="reveal-btn" onclick="toggleAnswer('calcAns')">Show All Answers</button>
+    <div class="model-answer" id="calcAns">
+      <strong>(a) Total production:</strong><br>
+      March: 800 chairs &nbsp;|&nbsp; April: 960 chairs &nbsp;|&nbsp; May: 1,280 chairs<br>
+      (Total production simply equals the total chairs produced — no calculation needed for this row.)<br><br>
+
+      <strong>(b) Productivity = Total chairs &divide; (Workers &times; Hours per worker):</strong><br>
+      March: 800 &divide; (10 &times; 160) = 800 &divide; 1,600 = <strong>0.50 chairs per worker per hour</strong><br>
+      April: 960 &divide; (10 &times; 160) = 960 &divide; 1,600 = <strong>0.60 chairs per worker per hour</strong><br>
+      May: 1,280 &divide; (20 &times; 160) = 1,280 &divide; 3,200 = <strong>0.40 chairs per worker per hour</strong><br><br>
+
+      <strong>(c) Highest productivity: April (0.60 chairs per worker per hour)</strong><br>
+      This is surprising because May had the highest total production (1,280 chairs). However, May's higher output was achieved by doubling the workforce from 10 to 20 workers — not by making each worker more efficient. Each worker in May was actually less productive (0.40) than in April. This could be because the new workers in May were untrained or inexperienced, and experienced workers may have spent time supervising them instead of producing.
+
+      <div class="trap-highlight">
+        <strong>Examiner trap explained:</strong> Many students see "highest production = 1,280 chairs in May" and write "productivity was highest in May." This is wrong. Productivity measures output per worker — May had more total output only because it had more workers, not because workers were more efficient.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PART 3: SCAFFOLDED EXAM QUESTION -->
+<div class="section">
+  <h2>Part 3: Exam-Style Question</h2>
+  <div class="time">8-10 minutes &bull; Use the sentence starters — fill in the blanks with specific key words</div>
+
+  <div class="question-block">
+    <span class="marks">[4]</span>
+    <p><strong>Question:</strong> Explain how investment in new machinery could increase the productivity of workers in a garment factory in Vietnam.</p>
+
+    <div class="scaffold">
+      <div class="scaffold-label">Point — Define the link</div>
+      <div class="scaffold-starter">Investment in new machinery means each worker can produce <span class="blank"></span> output per hour because the machines work <span class="blank"></span> and <span class="blank"></span> than manual methods.</div>
+      <div class="answer-lines"></div>
+
+      <div class="scaffold-label">Explain — How productivity rises</div>
+      <div class="scaffold-starter">This increases <span class="blank"></span> because the same number of workers now generates a <span class="blank"></span> level of output. In other words, the output per <span class="blank"></span> per hour goes <span class="blank"></span>.</div>
+      <div class="answer-lines"></div>
+
+      <div class="scaffold-label">Develop — Why this matters for the firm</div>
+      <div class="scaffold-starter">As a result, the garment factory can produce more shirts without hiring <span class="blank"></span> workers, which means the <span class="blank"></span> cost per shirt falls. This makes the factory more <span class="blank"></span> compared to rival firms.</div>
+      <div class="answer-lines"></div>
+    </div>
+
+    <button class="reveal-btn" onclick="toggleAnswer('ans3')">Show Model Answer</button>
+    <div class="model-answer" id="ans3">
+      <strong>Point:</strong> Investment in new machinery means each worker can produce more output per hour because the machines work faster and more accurately than manual methods.<br><br>
+      <strong>Explain:</strong> This increases productivity because the same number of workers now generates a higher level of output. In other words, the output per worker per hour goes up.<br><br>
+      <strong>Develop:</strong> As a result, the garment factory can produce more shirts without hiring additional workers, which means the average cost per shirt falls. This makes the factory more competitive compared to rival firms.
+    </div>
+  </div>
+</div>
+
+<!-- PART 4: DRAG AND DROP KEY TERMS -->
+<div class="section">
+  <h2>Part 4: Quick-Fire Key Terms</h2>
+  <div class="time">3 minutes &bull; Match each term to its definition</div>
+
+  <p style="font-size:0.85rem; color:#6b7280; margin-bottom:12px;">Drag each numbered term onto the correct lettered definition.</p>
+  <div id="matchGame">
+    <div class="drag-terms" id="dragTerms">
+      <div class="drag-term" draggable="true" data-term="production">1. Production</div>
+      <div class="drag-term" draggable="true" data-term="productivity">2. Productivity</div>
+      <div class="drag-term" draggable="true" data-term="investment">3. Investment</div>
+      <div class="drag-term" draggable="true" data-term="division">4. Division of labour</div>
+      <div class="drag-term" draggable="true" data-term="efficiency">5. Efficiency</div>
+    </div>
+    <div class="drop-defs">
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="production"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">A. The total output of goods and services produced by a firm in a given time period</div>
+      </div>
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="productivity"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">B. Output per unit of input — a measure of how efficiently resources are being used</div>
+      </div>
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="investment"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">C. Spending on capital goods such as machinery, equipment, or training to increase future output</div>
+      </div>
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="division"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">D. Breaking a production process into separate tasks, with each worker specialising in one task</div>
+      </div>
+      <div class="drop-row">
+        <div class="drop-zone" data-answer="efficiency"><span class="drop-placeholder">Drop here</span></div>
+        <div class="drop-label">E. Producing maximum output from a given set of inputs, minimising waste of resources</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="check-all-btn" onclick="checkMatches()">Check My Answers</button>
+  <div class="score-display" id="matchScore"></div>
+</div>
+
+<script>
+  // Part 1: Production vs Productivity checking
+  const ppExplanations = {
+    production: "Production — this describes the TOTAL output of the firm. More workers or longer hours increases total production, but that alone does not tell us how efficient each worker is.",
+    productivity: "Productivity — this describes output PER WORKER PER HOUR. The same or fewer workers are producing more, meaning each worker is more efficient."
+  };
+
+  function checkPP(select, correctAnswer, feedbackId) {
+    const feedback = document.getElementById(feedbackId);
+    const chosen = select.value;
+    if (!chosen) { feedback.style.display = 'none'; return; }
+    if (chosen === correctAnswer) {
+      feedback.className = 'feedback correct';
+      feedback.textContent = '✓ Correct! ' + ppExplanations[correctAnswer];
+    } else {
+      feedback.className = 'feedback incorrect';
+      feedback.textContent = '✗ Not quite. ' + ppExplanations[correctAnswer];
+    }
+  }
+
+  // Toggle model answers
+  function toggleAnswer(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    if (el.style.display === 'block') {
+      el.style.display = 'none';
+      btn.textContent = 'Show All Answers';
+    } else {
+      el.style.display = 'block';
+      btn.textContent = 'Hide Answers';
+    }
+  }
+
+  // Fix toggleAnswer for Part 3 which uses different button text
+  function toggleAnswer(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    const isVisible = el.style.display === 'block';
+    el.style.display = isVisible ? 'none' : 'block';
+    if (id === 'calcAns') {
+      btn.textContent = isVisible ? 'Show All Answers' : 'Hide Answers';
+    } else {
+      btn.textContent = isVisible ? 'Show Model Answer' : 'Hide Model Answer';
+    }
+  }
+
+  // Part 4: Drag and drop matching
+  let draggedEl = null;
+
+  document.querySelectorAll('.drag-term').forEach(term => {
+    term.addEventListener('dragstart', e => {
+      draggedEl = term;
+      term.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    term.addEventListener('dragend', () => {
+      term.classList.remove('dragging');
+      draggedEl = null;
+    });
+  });
+
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', e => {
+      e.preventDefault();
+      zone.classList.add('dragover');
+    });
+    zone.addEventListener('dragleave', () => {
+      zone.classList.remove('dragover');
+    });
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      if (!draggedEl) return;
+
+      // If zone already has a term, return it to the term bank
+      const existing = zone.querySelector('.drag-term');
+      if (existing) {
+        document.getElementById('dragTerms').appendChild(existing);
+      }
+
+      // Hide placeholder, add the dragged term
+      const placeholder = zone.querySelector('.drop-placeholder');
+      if (placeholder) placeholder.style.display = 'none';
+      zone.appendChild(draggedEl);
+      zone.classList.add('has-term');
+      zone.classList.remove('correct', 'wrong');
+    });
+  });
+
+  // Allow dragging terms back to the term bank
+  document.getElementById('dragTerms').addEventListener('dragover', e => {
+    e.preventDefault();
+  });
+  document.getElementById('dragTerms').addEventListener('drop', e => {
+    e.preventDefault();
+    if (draggedEl) {
+      document.getElementById('dragTerms').appendChild(draggedEl);
+      const zones = document.querySelectorAll('.drop-zone');
+      zones.forEach(z => {
+        if (!z.querySelector('.drag-term')) {
+          z.classList.remove('has-term', 'correct', 'wrong');
+          const ph = z.querySelector('.drop-placeholder');
+          if (ph) ph.style.display = '';
+        }
+      });
+    }
+  });
+
+  function checkMatches() {
+    const zones = document.querySelectorAll('.drop-zone');
+    let correct = 0;
+    zones.forEach(zone => {
+      zone.classList.remove('correct', 'wrong');
+      const term = zone.querySelector('.drag-term');
+      if (term) {
+        if (term.dataset.term === zone.dataset.answer) {
+          zone.classList.add('correct');
+          correct++;
+        } else {
+          zone.classList.add('wrong');
+        }
+      }
+    });
+    const score = document.getElementById('matchScore');
+    score.style.display = 'block';
+    score.textContent = correct + '/5 correct' + (correct === 5 ? ' — Excellent!' : correct >= 3 ? ' — Good effort, try moving the red ones.' : ' — Have another go — drag the red ones back and try again!');
+  }
+</script>
+
+</body>
+</html>

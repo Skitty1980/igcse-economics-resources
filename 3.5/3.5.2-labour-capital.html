@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3.5.2 Labour-intensive and Capital-intensive Production — Practice Activity</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Source+Serif+4:wght@400;600;700&display=swap');
+
+  :root {
+    --navy: #1a2744;
+    --teal: #0d9488;
+    --cream: #faf8f4;
+    --gold: #d4a843;
+    --light-teal: #e0f5f3;
+    --light-navy: #2d3f5e;
+    --border: #d1d5db;
+    --correct: #059669;
+    --incorrect: #dc2626;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--navy);
+    line-height: 1.6;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  header {
+    background: var(--navy);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  header .subtitle {
+    font-size: 0.9rem;
+    color: #94a3b8;
+  }
+
+  header .ref {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .section {
+    background: white;
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .section h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.25rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .section .time {
+    font-size: 0.8rem;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  .scenario {
+    background: var(--light-teal);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--teal);
+  }
+
+  .scenario p {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+
+  .scenario .number {
+    font-weight: 700;
+    color: var(--teal);
+    margin-right: 6px;
+  }
+
+  .scenario-selects {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .select-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .select-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--navy);
+    min-width: 50px;
+  }
+
+  select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 6px 12px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--navy);
+    cursor: pointer;
+    min-width: 240px;
+  }
+
+  select:focus { border-color: var(--teal); outline: none; }
+
+  .feedback {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .feedback.correct {
+    display: block;
+    background: #d1fae5;
+    color: var(--correct);
+  }
+
+  .feedback.incorrect {
+    display: block;
+    background: #fee2e2;
+    color: var(--incorrect);
+  }
+
+  /* Part 2: Table */
+  .table-container {
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th {
+    background: var(--navy);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  th:first-child { width: 50%; }
+
+  td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .cell-blank {
+    background: #fffbeb;
+    border: 2px dashed var(--gold);
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-style: italic;
+    color: #92400e;
+    font-size: 0.85rem;
+  }
+
+  .cell-filled {
+    color: var(--navy);
+  }
+
+  .reveal-btn {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  .reveal-btn:hover { background: #0f766e; }
+
+  .model-answer {
+    display: none;
+    margin-top: 12px;
+    padding: 14px 18px;
+    background: var(--light-teal);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    border-left: 4px solid var(--teal);
+  }
+
+  .model-answer strong { color: var(--teal); }
+
+  .table-answer-row {
+    display: none;
+    background: #d1fae5;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    margin-top: 4px;
+    color: var(--correct);
+    font-weight: 500;
+  }
+
+  /* Part 3: Scaffolded question */
+  .question-block {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+
+  .question-block .marks {
+    float: right;
+    background: var(--navy);
+    color: white;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .question-block p {
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+  }
+
+  .answer-lines {
+    border-bottom: 1px dashed var(--border);
+    height: 28px;
+    margin-bottom: 4px;
+  }
+
+  .scaffold {
+    margin: 12px 0;
+  }
+
+  .scaffold-label {
+    font-weight: 700;
+    color: var(--teal);
+    font-size: 0.9rem;
+    margin-top: 10px;
+    margin-bottom: 2px;
+  }
+
+  .scaffold-starter {
+    font-size: 0.9rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .blank {
+    display: inline-block;
+    min-width: 80px;
+    border-bottom: 2px solid var(--navy);
+    margin: 0 3px;
+    vertical-align: bottom;
+  }
+
+  @media print {
+    body { padding: 12px; }
+    header { background: white; color: var(--navy); border: 2px solid var(--navy); }
+    header .subtitle { color: #666; }
+    .reveal-btn { display: none !important; }
+    .model-answer { display: none !important; }
+    .feedback { display: none !important; }
+    .table-answer-row { display: none !important; }
+    select { border: 1px solid #999; }
+    .scenario { background: #f5f5f5; border-left-color: #999; }
+    .answer-lines { height: 36px; }
+    .cell-blank { background: #fff; border: 1px dashed #999; color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Labour-intensive and Capital-intensive Production</h1>
+  <div class="subtitle">IGCSE Economics 0455 — Practice Activity</div>
+  <span class="ref">Syllabus 3.5.2</span>
+</header>
+
+<!-- PART 1: SCENARIO CLASSIFICATION -->
+<div class="section">
+  <h2>Part 1: Labour-intensive or Capital-intensive?</h2>
+  <div class="time">8-10 minutes &bull; For each business, choose the production type AND the main reason for that choice</div>
+
+  <div class="scenario">
+    <p><span class="number">1.</span> A pho street vendor in Hanoi prepares broth by hand each morning, hand-slices the beef, and serves each bowl personally to customers. The vendor has no machinery and employs two family members.</p>
+    <div class="scenario-selects">
+      <div class="select-row">
+        <span class="select-label">Type:</span>
+        <select onchange="checkType(this, 'labour', 'fb1a')">
+          <option value="">— Select production type —</option>
+          <option value="labour">Labour-intensive</option>
+          <option value="capital">Capital-intensive</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <span class="select-label">Reason:</span>
+        <select onchange="checkReason(this, 'cost', 'fb1b')">
+          <option value="">— Select the main reason —</option>
+          <option value="cost">Relative cost of factors (labour is cheaper)</option>
+          <option value="market">Size of market (small/niche market)</option>
+          <option value="objectives">Firm objectives (survival / personal service)</option>
+        </select>
+      </div>
+    </div>
+    <div class="feedback" id="fb1a"></div>
+    <div class="feedback" id="fb1b"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">2.</span> VinFast's car factory in Hai Phong uses hundreds of robotic arms to weld, paint, and assemble electric vehicles. The production line runs 20 hours a day with minimal human workers on the floor.</p>
+    <div class="scenario-selects">
+      <div class="select-row">
+        <span class="select-label">Type:</span>
+        <select onchange="checkType(this, 'capital', 'fb2a')">
+          <option value="">— Select production type —</option>
+          <option value="labour">Labour-intensive</option>
+          <option value="capital">Capital-intensive</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <span class="select-label">Reason:</span>
+        <select onchange="checkReason(this, 'market', 'fb2b')">
+          <option value="">— Select the main reason —</option>
+          <option value="cost">Relative cost of factors (labour is cheaper)</option>
+          <option value="market">Size of market (large market needs mass production)</option>
+          <option value="objectives">Firm objectives (profit maximisation / growth)</option>
+        </select>
+      </div>
+    </div>
+    <div class="feedback" id="fb2a"></div>
+    <div class="feedback" id="fb2b"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">3.</span> Grab motorcycle drivers in Ho Chi Minh City deliver food and transport passengers using their own bikes. Each driver is paid per ride. Grab provides the app platform but the actual service depends entirely on human riders.</p>
+    <div class="scenario-selects">
+      <div class="select-row">
+        <span class="select-label">Type:</span>
+        <select onchange="checkType(this, 'labour', 'fb3a')">
+          <option value="">— Select production type —</option>
+          <option value="labour">Labour-intensive</option>
+          <option value="capital">Capital-intensive</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <span class="select-label">Reason:</span>
+        <select onchange="checkReason(this, 'cost', 'fb3b')">
+          <option value="">— Select the main reason —</option>
+          <option value="cost">Relative cost of factors (labour is cheaper)</option>
+          <option value="market">Size of market (small/niche market)</option>
+          <option value="objectives">Firm objectives (survival / social welfare)</option>
+        </select>
+      </div>
+    </div>
+    <div class="feedback" id="fb3a"></div>
+    <div class="feedback" id="fb3b"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">4.</span> Samsung's semiconductor plant in Thai Nguyen uses cleanroom automation, robotic assembly arms, and AI-controlled quality inspection systems. The plant produces millions of chips per month for global export.</p>
+    <div class="scenario-selects">
+      <div class="select-row">
+        <span class="select-label">Type:</span>
+        <select onchange="checkType(this, 'capital', 'fb4a')">
+          <option value="">— Select production type —</option>
+          <option value="labour">Labour-intensive</option>
+          <option value="capital">Capital-intensive</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <span class="select-label">Reason:</span>
+        <select onchange="checkReason(this, 'market', 'fb4b')">
+          <option value="">— Select the main reason —</option>
+          <option value="cost">Relative cost of factors (machinery cheaper per unit)</option>
+          <option value="market">Size of market (large global market needs mass production)</option>
+          <option value="objectives">Firm objectives (profit maximisation)</option>
+        </select>
+      </div>
+    </div>
+    <div class="feedback" id="fb4a"></div>
+    <div class="feedback" id="fb4b"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">5.</span> A tailor on Bui Vien Street, Ho Chi Minh City, creates custom ao dai dresses. Each dress is individually measured, cut by hand, and sewn to order. No two dresses are the same.</p>
+    <div class="scenario-selects">
+      <div class="select-row">
+        <span class="select-label">Type:</span>
+        <select onchange="checkType(this, 'labour', 'fb5a')">
+          <option value="">— Select production type —</option>
+          <option value="labour">Labour-intensive</option>
+          <option value="capital">Capital-intensive</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <span class="select-label">Reason:</span>
+        <select onchange="checkReason(this, 'objectives', 'fb5b')">
+          <option value="">— Select the main reason —</option>
+          <option value="cost">Relative cost of factors (labour is cheaper)</option>
+          <option value="market">Size of market (small niche market)</option>
+          <option value="objectives">Firm objectives (personalised service / craft)</option>
+        </select>
+      </div>
+    </div>
+    <div class="feedback" id="fb5a"></div>
+    <div class="feedback" id="fb5b"></div>
+  </div>
+
+  <div class="scenario">
+    <p><span class="number">6.</span> Vinamilk's dairy processing plant uses automated pasteurisation tanks, computer-controlled filling lines, and robotic packaging systems. The plant processes millions of litres of milk per year for nationwide distribution.</p>
+    <div class="scenario-selects">
+      <div class="select-row">
+        <span class="select-label">Type:</span>
+        <select onchange="checkType(this, 'capital', 'fb6a')">
+          <option value="">— Select production type —</option>
+          <option value="labour">Labour-intensive</option>
+          <option value="capital">Capital-intensive</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <span class="select-label">Reason:</span>
+        <select onchange="checkReason(this, 'market', 'fb6b')">
+          <option value="">— Select the main reason —</option>
+          <option value="cost">Relative cost of factors (machinery cheaper per unit)</option>
+          <option value="market">Size of market (large national market needs mass production)</option>
+          <option value="objectives">Firm objectives (profit maximisation / growth)</option>
+        </select>
+      </div>
+    </div>
+    <div class="feedback" id="fb6a"></div>
+    <div class="feedback" id="fb6b"></div>
+  </div>
+</div>
+
+<!-- PART 2: BUILD THE TABLE -->
+<div class="section">
+  <h2>Part 2: Build the Advantages and Disadvantages Table</h2>
+  <div class="time">7-8 minutes &bull; Some cells are completed. For the shaded cells, think of what goes there, then click "Reveal Missing Cells" to check</div>
+
+  <p style="font-size:0.88rem; color:#6b7280; margin-bottom:14px;">Read the completed cells carefully — they show the pattern. Write your answers on paper or in your head before revealing.</p>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Labour-intensive Production</th>
+          <th>Capital-intensive Production</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="2" style="background:#1a2744; color:white; font-weight:700; font-size:0.85rem; padding:8px 14px;">ADVANTAGES</td>
+        </tr>
+        <tr>
+          <td class="cell-filled">Can customise production — each product can be made differently to meet individual customer needs (e.g. a bespoke ao dai dress)</td>
+          <td class="cell-blank" id="blank-cap-adv1">Missing — think: what advantage does automation give with quality?</td>
+        </tr>
+        <tr>
+          <td class="cell-blank" id="blank-lab-adv2">Missing — think: what is the cost advantage of not needing expensive machines?</td>
+          <td class="cell-filled">Can operate 24 hours a day, 7 days a week — machines do not need breaks, holidays or sleep</td>
+        </tr>
+        <tr>
+          <td class="cell-filled">Workers can apply human creativity and problem-solving, especially useful in design, teaching, and consulting</td>
+          <td class="cell-blank" id="blank-cap-adv3">Missing — think: what happens to wage costs when fewer workers are needed?</td>
+        </tr>
+        <tr>
+          <td colspan="2" style="background:#1a2744; color:white; font-weight:700; font-size:0.85rem; padding:8px 14px;">DISADVANTAGES</td>
+        </tr>
+        <tr>
+          <td class="cell-blank" id="blank-lab-dis1">Missing — think: can every worker produce identical quality every time?</td>
+          <td class="cell-filled">Very high set-up costs — buying, installing and maintaining machinery requires large investment</td>
+        </tr>
+        <tr>
+          <td class="cell-filled">Skilled workers are expensive to train, and trained workers may leave for competitors</td>
+          <td class="cell-blank" id="blank-cap-dis2">Missing — think: what happens to the production line if the machines break down?</td>
+        </tr>
+        <tr>
+          <td class="cell-blank" id="blank-lab-dis3">Missing — think: what natural human limitations affect output?</td>
+          <td class="cell-filled">Difficult to customise — mass production systems are set up for standardised products and cannot easily adapt</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <button class="reveal-btn" onclick="revealTableAnswers()">Reveal Missing Cells</button>
+
+  <div class="model-answer" id="tableAnswers">
+    <strong>Capital-intensive Advantage 1:</strong> Produces standardised, consistent quality — every product is identical because machines follow the same process every time (e.g. every Vinamilk carton has the same fill level).<br><br>
+    <strong>Labour-intensive Advantage 2:</strong> Lower machinery costs — the business does not need to invest large amounts in expensive equipment, making it cheaper to start up.<br><br>
+    <strong>Capital-intensive Advantage 3:</strong> Lower wage costs in the long run — fewer workers are needed so the firm spends less on salaries, national insurance, and training.<br><br>
+    <strong>Labour-intensive Disadvantage 1:</strong> Quality can vary — different workers have different skill levels, and tiredness or lack of concentration can lead to inconsistent output.<br><br>
+    <strong>Capital-intensive Disadvantage 2:</strong> Breakdowns are very costly — if a machine fails, the entire production line may stop, causing significant losses until repairs are made.<br><br>
+    <strong>Labour-intensive Disadvantage 3:</strong> Workers need breaks, holidays, and rest — unlike machines, humans cannot work continuously, which limits total output.
+  </div>
+</div>
+
+<!-- PART 3: SCAFFOLDED EXAM QUESTION -->
+<div class="section">
+  <h2>Part 3: Exam-Style Question</h2>
+  <div class="time">8-10 minutes &bull; Use the sentence starters — fill in the blanks with specific key words</div>
+
+  <div class="question-block">
+    <span class="marks">[4]</span>
+    <p><strong>Question:</strong> Explain one advantage and one disadvantage for a Vietnamese coffee farm that switches from labour-intensive to capital-intensive production.</p>
+
+    <div class="scaffold">
+      <div class="scaffold-label">Advantage — Point</div>
+      <div class="scaffold-starter">One advantage of switching to capital-intensive production is that the farm can achieve <span class="blank"></span> quality because automated machines repeat the same process <span class="blank"></span> time.</div>
+      <div class="answer-lines"></div>
+      <div class="scaffold-label">Advantage — Explain</div>
+      <div class="scaffold-starter">This means the farm can produce more coffee at a <span class="blank"></span> cost per kilogram, because machines can work <span class="blank"></span> a day without breaks, increasing total <span class="blank"></span>.</div>
+      <div class="answer-lines"></div>
+
+      <div class="scaffold-label">Disadvantage — Point</div>
+      <div class="scaffold-starter">However, one disadvantage is the very <span class="blank"></span> initial investment needed to buy and install the machinery.</div>
+      <div class="answer-lines"></div>
+      <div class="scaffold-label">Disadvantage — Explain</div>
+      <div class="scaffold-starter">If the machinery <span class="blank"></span>, the entire harvest could be delayed, causing the farm to lose <span class="blank"></span>. The farm may also find it harder to offer <span class="blank"></span> processing for premium or specialty coffee buyers.</div>
+      <div class="answer-lines"></div>
+    </div>
+
+    <button class="reveal-btn" onclick="toggleAnswer('ans1')">Show Model Answer</button>
+    <div class="model-answer" id="ans1">
+      <strong>Advantage — Point:</strong> One advantage of switching to capital-intensive production is that the farm can achieve consistent (standardised) quality because automated machines repeat the same process every time.<br><br>
+      <strong>Advantage — Explain:</strong> This means the farm can produce more coffee at a lower cost per kilogram, because machines can work 24 hours a day without breaks, increasing total output.<br><br>
+      <strong>Disadvantage — Point:</strong> However, one disadvantage is the very high initial investment needed to buy and install the machinery.<br><br>
+      <strong>Disadvantage — Explain:</strong> If the machinery breaks down, the entire harvest could be delayed, causing the farm to lose revenue. The farm may also find it harder to offer customised processing for premium or specialty coffee buyers.
+    </div>
+  </div>
+</div>
+
+<script>
+  // Part 1: Scenario checking
+  const typeExplanations = {
+    labour: "Labour-intensive — this production relies mainly on workers rather than machinery, with labour making up the higher proportion of costs.",
+    capital: "Capital-intensive — this production relies mainly on machinery and automated processes, with capital making up the higher proportion of costs."
+  };
+
+  const reasonExplanationsCorrect = {
+    cost: "Relative cost of factors — the firm chose this method because one factor (labour or capital) is cheaper relative to the other, making it the more cost-effective choice.",
+    market: "Size of market — a large market requires high-volume, standardised production (capital-intensive), while small or niche markets suit labour-intensive methods.",
+    objectives: "Firm objectives — the firm's goal (personalised service, survival, craft quality) shapes which production method it chooses."
+  };
+
+  function checkType(select, correctAnswer, feedbackId) {
+    const feedback = document.getElementById(feedbackId);
+    const chosen = select.value;
+    if (!chosen) { feedback.style.display = 'none'; return; }
+    if (chosen === correctAnswer) {
+      feedback.className = 'feedback correct';
+      feedback.textContent = '✓ Correct! ' + typeExplanations[correctAnswer];
+    } else {
+      feedback.className = 'feedback incorrect';
+      feedback.textContent = '✗ Not quite. ' + typeExplanations[correctAnswer];
+    }
+  }
+
+  function checkReason(select, correctAnswer, feedbackId) {
+    const feedback = document.getElementById(feedbackId);
+    const chosen = select.value;
+    if (!chosen) { feedback.style.display = 'none'; return; }
+    if (chosen === correctAnswer) {
+      feedback.className = 'feedback correct';
+      feedback.textContent = '✓ Correct! ' + reasonExplanationsCorrect[correctAnswer];
+    } else {
+      feedback.className = 'feedback incorrect';
+      feedback.textContent = '✗ Not quite. Think about which factor — cost, market size, or firm goals — best explains this business decision. ' + reasonExplanationsCorrect[correctAnswer];
+    }
+  }
+
+  // Part 2: Reveal table answers
+  function revealTableAnswers() {
+    const el = document.getElementById('tableAnswers');
+    const btn = el.previousElementSibling;
+    if (el.style.display === 'block') {
+      el.style.display = 'none';
+      btn.textContent = 'Reveal Missing Cells';
+    } else {
+      el.style.display = 'block';
+      btn.textContent = 'Hide Answers';
+    }
+  }
+
+  // Part 3: Toggle model answers
+  function toggleAnswer(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    if (el.style.display === 'block') {
+      el.style.display = 'none';
+      btn.textContent = 'Show Model Answer';
+    } else {
+      el.style.display = 'block';
+      btn.textContent = 'Hide Model Answer';
+    }
+  }
+</script>
+
+</body>
+</html>
