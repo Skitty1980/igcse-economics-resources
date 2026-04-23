@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Supply and Demand Diagram</title>
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --panel: rgba(255, 252, 245, 0.92);
+      --ink: #1f2d2a;
+      --muted: #53615d;
+      --grid: #d9d0c2;
+      --demand: #0f766e;
+      --supply: #b45309;
+      --accent: #9a3412;
+      --highlight: #f59e0b;
+      --shadow: 0 24px 50px rgba(63, 38, 9, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.8), transparent 28%),
+        linear-gradient(135deg, #efe4cf 0%, #f8f5ee 45%, #ece7dc 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 32px 20px 40px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, rgba(255, 251, 243, 0.92), rgba(248, 238, 218, 0.94));
+      border: 1px solid rgba(146, 110, 54, 0.18);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      right: -80px;
+      top: -100px;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 780px;
+      font-size: 1.08rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.6fr) minmax(280px, 0.95fr);
+      gap: 24px;
+      margin-top: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(114, 90, 44, 0.16);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .chart-panel {
+      padding: 18px 18px 12px;
+    }
+
+    .controls {
+      padding: 22px;
+    }
+
+    .toolbar,
+    .stats,
+    .mini-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .toolbar {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      margin-bottom: 16px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, #1f766a, #155e75);
+      cursor: pointer;
+      transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+      box-shadow: 0 14px 26px rgba(21, 94, 117, 0.2);
+    }
+
+    button.secondary {
+      background: linear-gradient(135deg, #c2410c, #9a3412);
+      box-shadow: 0 14px 26px rgba(154, 52, 18, 0.2);
+    }
+
+    button.ghost {
+      background: #f3ede1;
+      color: var(--ink);
+      box-shadow: none;
+      border: 1px solid rgba(114, 90, 44, 0.16);
+    }
+
+    button:hover,
+    button:focus-visible {
+      transform: translateY(-1px);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(245, 158, 11, 0.45);
+      outline-offset: 2px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chart-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1.35rem;
+    }
+
+    .section-title {
+      margin: 24px 0 10px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .control-row {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .value {
+      color: var(--accent);
+      min-width: 4ch;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #c2410c;
+      cursor: pointer;
+    }
+
+    .stats {
+      grid-template-columns: repeat(2, minmax(110px, 1fr));
+      margin-bottom: 10px;
+    }
+
+    .stat {
+      background: #fffaf0;
+      border: 1px solid rgba(114, 90, 44, 0.12);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    .stat strong {
+      font-size: 1.45rem;
+    }
+
+    .note {
+      background: linear-gradient(180deg, rgba(255, 248, 235, 0.95), rgba(255, 252, 246, 0.95));
+      border-left: 4px solid var(--highlight);
+      border-radius: 16px;
+      padding: 14px 16px;
+      line-height: 1.55;
+      color: #453b2b;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+
+    .mini-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      margin-top: 22px;
+    }
+
+    .tip {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 251, 243, 0.8);
+      border: 1px solid rgba(114, 90, 44, 0.12);
+      line-height: 1.55;
+    }
+
+    .tip h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .axis-label,
+    .tick-label {
+      fill: var(--muted);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .tick-label {
+      font-size: 13px;
+    }
+
+    .axis-label {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .curve-label {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .curve-handle {
+      cursor: grab;
+      transition: r 120ms ease, stroke-width 120ms ease;
+    }
+
+    .curve-handle:hover,
+    .curve-handle:focus-visible {
+      r: 10;
+      stroke-width: 4;
+    }
+
+    .curve-handle.dragging {
+      cursor: grabbing;
+      r: 11;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>Supply and Demand Studio</h1>
+      <p class="subtitle">
+        Explore how changes in supply and demand affect equilibrium price and quantity.
+        Use the sliders or drag the colored points on each curve to shift the lines live.
+      </p>
+    </section>
+
+    <div class="layout">
+      <section class="panel chart-panel">
+        <div class="toolbar">
+          <button id="resetBtn" type="button">Reset Diagram</button>
+          <button id="demandShockBtn" class="secondary" type="button">Higher Demand</button>
+          <button id="supplyShockBtn" class="secondary" type="button">Lower Supply</button>
+          <button id="compareBtn" class="ghost" type="button">Toggle Original Curves</button>
+        </div>
+
+        <svg id="chart" viewBox="0 0 760 560" role="img" aria-labelledby="chartTitle chartDesc">
+          <title id="chartTitle">Interactive supply and demand graph</title>
+          <desc id="chartDesc">A graph showing price on the vertical axis and quantity on the horizontal axis, with demand and supply curves and equilibrium marker.</desc>
+
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#53615d"></path>
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="760" height="560" rx="24" fill="#fffaf2"></rect>
+
+          <g id="grid"></g>
+          <g id="axes"></g>
+          <g id="originalCurves" opacity="0"></g>
+          <g id="curveLayer"></g>
+          <g id="equilibriumLayer"></g>
+        </svg>
+
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background: var(--demand);"></span>Demand curve</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--supply);"></span>Supply curve</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--highlight);"></span>Equilibrium</span>
+        </div>
+
+        <div class="chart-caption">
+          <span>Tip: drag the upper point of a curve to shift it, or the lower point to change its steepness.</span>
+          <span id="modeText">Original curves hidden</span>
+        </div>
+      </section>
+
+      <aside class="panel controls">
+        <h2 class="card-title">Classroom Controls</h2>
+
+        <div class="stats">
+          <div class="stat">
+            <span>Equilibrium Price</span>
+            <strong id="priceStat">0</strong>
+          </div>
+          <div class="stat">
+            <span>Equilibrium Quantity</span>
+            <strong id="quantityStat">0</strong>
+          </div>
+        </div>
+
+        <div class="note" id="explanation">
+          The market is in equilibrium where quantity demanded equals quantity supplied.
+        </div>
+
+        <h3 class="section-title">Demand</h3>
+        <div class="control-row">
+          <label for="demandShift">Position <span class="value" id="demandShiftValue">0</span></label>
+          <input id="demandShift" type="range" min="-18" max="18" value="0" step="1" />
+        </div>
+        <div class="control-row">
+          <label for="demandSlope">Steepness <span class="value" id="demandSlopeValue">1.0</span></label>
+          <input id="demandSlope" type="range" min="0.6" max="1.6" value="1" step="0.05" />
+        </div>
+
+        <h3 class="section-title">Supply</h3>
+        <div class="control-row">
+          <label for="supplyShift">Position <span class="value" id="supplyShiftValue">0</span></label>
+          <input id="supplyShift" type="range" min="-18" max="18" value="0" step="1" />
+        </div>
+        <div class="control-row">
+          <label for="supplySlope">Steepness <span class="value" id="supplySlopeValue">1.0</span></label>
+          <input id="supplySlope" type="range" min="0.6" max="1.6" value="1" step="0.05" />
+        </div>
+
+        <div class="mini-grid">
+          <div class="tip">
+            <h3>Demand shifts right</h3>
+            Increased demand usually raises equilibrium price and quantity.
+          </div>
+          <div class="tip">
+            <h3>Supply shifts left</h3>
+            Lower supply usually raises price but reduces equilibrium quantity.
+          </div>
+          <div class="tip">
+            <h3>Elastic vs inelastic</h3>
+            Flatter curves are more elastic. Steeper curves are less elastic.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const svgNS = "http://www.w3.org/2000/svg";
+    const state = {
+      demandShift: 0,
+      demandSlope: 1,
+      supplyShift: 0,
+      supplySlope: 1,
+      showOriginal: false
+    };
+
+    const originalState = { ...state };
+
+    const dims = {
+      width: 760,
+      height: 560,
+      left: 88,
+      right: 690,
+      top: 42,
+      bottom: 478,
+      xMax: 100,
+      yMax: 100
+    };
+
+    const chart = document.getElementById("chart");
+    const gridLayer = document.getElementById("grid");
+    const axesLayer = document.getElementById("axes");
+    const curveLayer = document.getElementById("curveLayer");
+    const equilibriumLayer = document.getElementById("equilibriumLayer");
+    const originalCurves = document.getElementById("originalCurves");
+
+    const inputs = {
+      demandShift: document.getElementById("demandShift"),
+      demandSlope: document.getElementById("demandSlope"),
+      supplyShift: document.getElementById("supplyShift"),
+      supplySlope: document.getElementById("supplySlope")
+    };
+
+    const valueEls = {
+      demandShift: document.getElementById("demandShiftValue"),
+      demandSlope: document.getElementById("demandSlopeValue"),
+      supplyShift: document.getElementById("supplyShiftValue"),
+      supplySlope: document.getElementById("supplySlopeValue")
+    };
+
+    const priceStat = document.getElementById("priceStat");
+    const quantityStat = document.getElementById("quantityStat");
+    const explanation = document.getElementById("explanation");
+    const modeText = document.getElementById("modeText");
+
+    const lineDefs = {
+      demand: {
+        color: getComputedStyle(document.documentElement).getPropertyValue("--demand").trim(),
+        label: "D",
+        getPoints() {
+          const topPrice = 92;
+          const bottomPrice = 14;
+          const highX = clamp(16 + state.demandShift, 6, 60);
+          const lowX = clamp(80 + state.demandShift + (state.demandSlope - 1) * 18, 34, 96);
+          return [
+            { x: highX, y: topPrice, role: "shift" },
+            { x: lowX, y: bottomPrice, role: "slope" }
+          ];
+        }
+      },
+      supply: {
+        color: getComputedStyle(document.documentElement).getPropertyValue("--supply").trim(),
+        label: "S",
+        getPoints() {
+          const bottomPrice = 14;
+          const topPrice = 92;
+          const lowX = clamp(22 + state.supplyShift - (state.supplySlope - 1) * 18, 4, 62);
+          const highX = clamp(84 + state.supplyShift, 40, 98);
+          return [
+            { x: lowX, y: bottomPrice, role: "slope" },
+            { x: highX, y: topPrice, role: "shift" }
+          ];
+        }
+      }
+    };
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function scaleX(x) {
+      return dims.left + (x / dims.xMax) * (dims.right - dims.left);
+    }
+
+    function scaleY(y) {
+      return dims.bottom - (y / dims.yMax) * (dims.bottom - dims.top);
+    }
+
+    function createSvg(tag, attrs = {}) {
+      const el = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+      return el;
+    }
+
+    function drawFrame() {
+      for (let i = 0; i <= 10; i += 1) {
+        const x = dims.left + ((dims.right - dims.left) / 10) * i;
+        const y = dims.bottom - ((dims.bottom - dims.top) / 10) * i;
+
+        gridLayer.appendChild(createSvg("line", {
+          x1: x, y1: dims.top, x2: x, y2: dims.bottom,
+          stroke: "#d9d0c2", "stroke-width": 1
+        }));
+        gridLayer.appendChild(createSvg("line", {
+          x1: dims.left, y1: y, x2: dims.right, y2: y,
+          stroke: "#d9d0c2", "stroke-width": 1
+        }));
+
+        if (i < 10) {
+          const xLabel = createSvg("text", {
+            x,
+            y: dims.bottom + 26,
+            class: "tick-label",
+            "text-anchor": "middle"
+          });
+          xLabel.textContent = String(i * 10);
+          axesLayer.appendChild(xLabel);
+
+          const yLabel = createSvg("text", {
+            x: dims.left - 20,
+            y: y + 4,
+            class: "tick-label",
+            "text-anchor": "end"
+          });
+          yLabel.textContent = String(i * 10);
+          axesLayer.appendChild(yLabel);
+        }
+      }
+
+      axesLayer.appendChild(createSvg("line", {
+        x1: dims.left, y1: dims.bottom, x2: dims.right + 22, y2: dims.bottom,
+        stroke: "#53615d", "stroke-width": 2.5, "marker-end": "url(#arrow)"
+      }));
+      axesLayer.appendChild(createSvg("line", {
+        x1: dims.left, y1: dims.bottom, x2: dims.left, y2: dims.top - 20,
+        stroke: "#53615d", "stroke-width": 2.5, "marker-end": "url(#arrow)"
+      }));
+
+      const xAxis = createSvg("text", {
+        x: (dims.left + dims.right) / 2,
+        y: dims.bottom + 52,
+        class: "axis-label",
+        "text-anchor": "middle"
+      });
+      xAxis.textContent = "Quantity";
+      axesLayer.appendChild(xAxis);
+
+      const yAxis = createSvg("text", {
+        x: dims.left - 56,
+        y: (dims.top + dims.bottom) / 2,
+        class: "axis-label",
+        transform: `rotate(-90 ${dims.left - 56} ${(dims.top + dims.bottom) / 2})`,
+        "text-anchor": "middle"
+      });
+      yAxis.textContent = "Price";
+      axesLayer.appendChild(yAxis);
+    }
+
+    function lineEquation(points) {
+      const [p1, p2] = points;
+      const slope = (p2.y - p1.y) / (p2.x - p1.x);
+      const intercept = p1.y - slope * p1.x;
+      return { slope, intercept };
+    }
+
+    function visibleSegment(points) {
+      const eq = lineEquation(points);
+      const candidates = [];
+
+      [0, dims.xMax].forEach((x) => {
+        const y = eq.slope * x + eq.intercept;
+        if (y >= 0 && y <= dims.yMax) {
+          candidates.push({ x, y });
+        }
+      });
+
+      [0, dims.yMax].forEach((y) => {
+        const x = (y - eq.intercept) / eq.slope;
+        if (x >= 0 && x <= dims.xMax) {
+          candidates.push({ x, y });
+        }
+      });
+
+      const unique = candidates.filter((point, index, array) =>
+        index === array.findIndex((other) =>
+          Math.abs(other.x - point.x) < 0.001 && Math.abs(other.y - point.y) < 0.001
+        )
+      );
+
+      unique.sort((a, b) => a.x - b.x || a.y - b.y);
+      return unique.slice(0, 2);
+    }
+
+    function getEquilibrium() {
+      const demandEq = lineEquation(lineDefs.demand.getPoints());
+      const supplyEq = lineEquation(lineDefs.supply.getPoints());
+      const x = (supplyEq.intercept - demandEq.intercept) / (demandEq.slope - supplyEq.slope);
+      const y = demandEq.slope * x + demandEq.intercept;
+      return { x, y };
+    }
+
+    function formatSigned(value) {
+      return `${value > 0 ? "+" : ""}${value}`;
+    }
+
+    function updateReadouts() {
+      valueEls.demandShift.textContent = formatSigned(Number(state.demandShift));
+      valueEls.supplyShift.textContent = formatSigned(Number(state.supplyShift));
+      valueEls.demandSlope.textContent = Number(state.demandSlope).toFixed(2);
+      valueEls.supplySlope.textContent = Number(state.supplySlope).toFixed(2);
+    }
+
+    function describeMarket(eq) {
+      const shifts = [];
+      if (state.demandShift > 0) shifts.push("demand has increased");
+      if (state.demandShift < 0) shifts.push("demand has decreased");
+      if (state.supplyShift > 0) shifts.push("supply has increased");
+      if (state.supplyShift < 0) shifts.push("supply has decreased");
+
+      let summary = "The market is in equilibrium where quantity demanded equals quantity supplied.";
+      if (shifts.length) {
+        summary = `Here, ${shifts.join(" and ")}, moving equilibrium to price ${eq.y.toFixed(1)} and quantity ${eq.x.toFixed(1)}.`;
+      }
+
+      if (state.demandSlope < 0.85 || state.supplySlope < 0.85) {
+        summary += " At least one curve is relatively elastic because it is flatter.";
+      } else if (state.demandSlope > 1.25 || state.supplySlope > 1.25) {
+        summary += " At least one curve is relatively inelastic because it is steeper.";
+      }
+
+      return summary;
+    }
+
+    function renderOriginalCurves() {
+      originalCurves.innerHTML = "";
+      ["demand", "supply"].forEach((name) => {
+        const def = lineDefs[name];
+        const saved = { ...state };
+        Object.assign(state, originalState);
+        const segment = visibleSegment(def.getPoints());
+        Object.assign(state, saved);
+
+        const path = createSvg("line", {
+          x1: scaleX(segment[0].x),
+          y1: scaleY(segment[0].y),
+          x2: scaleX(segment[1].x),
+          y2: scaleY(segment[1].y),
+          stroke: def.color,
+          "stroke-width": 4,
+          "stroke-dasharray": "10 10",
+          opacity: 0.34
+        });
+        originalCurves.appendChild(path);
+      });
+      originalCurves.setAttribute("opacity", state.showOriginal ? "1" : "0");
+      modeText.textContent = state.showOriginal ? "Original curves shown as dashed lines" : "Original curves hidden";
+    }
+
+    function render() {
+      curveLayer.innerHTML = "";
+      equilibriumLayer.innerHTML = "";
+
+      ["demand", "supply"].forEach((name) => {
+        const def = lineDefs[name];
+        const points = def.getPoints();
+        const segment = visibleSegment(points);
+
+        const line = createSvg("line", {
+          x1: scaleX(segment[0].x),
+          y1: scaleY(segment[0].y),
+          x2: scaleX(segment[1].x),
+          y2: scaleY(segment[1].y),
+          stroke: def.color,
+          "stroke-width": 5,
+          "stroke-linecap": "round"
+        });
+        curveLayer.appendChild(line);
+
+        const labelAnchor = name === "demand" ? segment[0] : segment[1];
+        const label = createSvg("text", {
+          x: scaleX(labelAnchor.x) + (name === "demand" ? 16 : -16),
+          y: scaleY(labelAnchor.y) - 12,
+          "text-anchor": name === "demand" ? "start" : "end",
+          class: "curve-label",
+          fill: def.color
+        });
+        label.textContent = def.label;
+        curveLayer.appendChild(label);
+
+        points.forEach((point, index) => {
+          const handle = createSvg("circle", {
+            cx: scaleX(point.x),
+            cy: scaleY(point.y),
+            r: 8.5,
+            fill: "#fffaf2",
+            stroke: def.color,
+            "stroke-width": 3,
+            class: "curve-handle",
+            tabindex: "0",
+            "data-curve": name,
+            "data-index": String(index),
+            "aria-label": `${name} handle ${index + 1}`
+          });
+          addDragBehavior(handle, name, index);
+          curveLayer.appendChild(handle);
+        });
+      });
+
+      const eq = getEquilibrium();
+      const eqX = scaleX(eq.x);
+      const eqY = scaleY(eq.y);
+
+      equilibriumLayer.appendChild(createSvg("line", {
+        x1: eqX, y1: eqY, x2: eqX, y2: dims.bottom,
+        stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "8 8"
+      }));
+      equilibriumLayer.appendChild(createSvg("line", {
+        x1: dims.left, y1: eqY, x2: eqX, y2: eqY,
+        stroke: "#d97706", "stroke-width": 2, "stroke-dasharray": "8 8"
+      }));
+      equilibriumLayer.appendChild(createSvg("circle", {
+        cx: eqX, cy: eqY, r: 9,
+        fill: "#f59e0b", stroke: "#fff7e6", "stroke-width": 3
+      }));
+
+      const eqLabel = createSvg("text", {
+        x: eqX + 14,
+        y: eqY - 14,
+        fill: "#9a3412",
+        class: "curve-label"
+      });
+      eqLabel.textContent = "E";
+      equilibriumLayer.appendChild(eqLabel);
+
+      priceStat.textContent = eq.y.toFixed(1);
+      quantityStat.textContent = eq.x.toFixed(1);
+      explanation.textContent = describeMarket(eq);
+      updateReadouts();
+      renderOriginalCurves();
+    }
+
+    function syncInputs() {
+      inputs.demandShift.value = state.demandShift;
+      inputs.demandSlope.value = state.demandSlope;
+      inputs.supplyShift.value = state.supplyShift;
+      inputs.supplySlope.value = state.supplySlope;
+      updateReadouts();
+    }
+
+    function setState(patch) {
+      Object.assign(state, patch);
+      syncInputs();
+      render();
+    }
+
+    function addDragBehavior(handle, curve, index) {
+      let dragging = false;
+
+      const onMove = (clientX, clientY) => {
+        const rect = chart.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * dims.width;
+        const svgY = ((clientY - rect.top) / rect.height) * dims.height;
+        const dataX = clamp(((svgX - dims.left) / (dims.right - dims.left)) * 100, 0, 100);
+
+        if (curve === "demand") {
+          if (index === 0) {
+            state.demandShift = Math.round(clamp(dataX - 16, -18, 18));
+          } else {
+            state.demandSlope = Number(clamp(1 + (dataX - 80 - state.demandShift) / 18, 0.6, 1.6).toFixed(2));
+          }
+        } else {
+          if (index === 0) {
+            state.supplySlope = Number(clamp(1 - (dataX - 22 - state.supplyShift) / 18, 0.6, 1.6).toFixed(2));
+          } else {
+            state.supplyShift = Math.round(clamp(dataX - 84, -18, 18));
+          }
+        }
+
+        syncInputs();
+        render();
+      };
+
+      const pointerMove = (event) => {
+        if (!dragging) return;
+        onMove(event.clientX, event.clientY);
+      };
+
+      const pointerUp = () => {
+        dragging = false;
+        handle.classList.remove("dragging");
+        window.removeEventListener("pointermove", pointerMove);
+        window.removeEventListener("pointerup", pointerUp);
+      };
+
+      handle.addEventListener("pointerdown", (event) => {
+        dragging = true;
+        handle.classList.add("dragging");
+        handle.setPointerCapture(event.pointerId);
+        window.addEventListener("pointermove", pointerMove);
+        window.addEventListener("pointerup", pointerUp);
+      });
+
+      handle.addEventListener("keydown", (event) => {
+        const step = event.shiftKey ? 2 : 1;
+        const slopeStep = event.shiftKey ? 0.1 : 0.05;
+        if (curve === "demand") {
+          if (index === 0 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+            state.demandShift = clamp(state.demandShift + (event.key === "ArrowRight" ? step : -step), -18, 18);
+          }
+          if (index === 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+            state.demandSlope = Number(clamp(state.demandSlope + (event.key === "ArrowRight" ? slopeStep : -slopeStep), 0.6, 1.6).toFixed(2));
+          }
+        } else {
+          if (index === 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+            state.supplyShift = clamp(state.supplyShift + (event.key === "ArrowRight" ? step : -step), -18, 18);
+          }
+          if (index === 0 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+            state.supplySlope = Number(clamp(state.supplySlope + (event.key === "ArrowRight" ? -slopeStep : slopeStep), 0.6, 1.6).toFixed(2));
+          }
+        }
+        syncInputs();
+        render();
+      });
+    }
+
+    Object.entries(inputs).forEach(([key, input]) => {
+      input.addEventListener("input", () => {
+        state[key] = Number(input.value);
+        render();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      setState({ ...originalState });
+    });
+
+    document.getElementById("demandShockBtn").addEventListener("click", () => {
+      setState({ demandShift: 12, supplyShift: 0, demandSlope: 1, supplySlope: 1 });
+    });
+
+    document.getElementById("supplyShockBtn").addEventListener("click", () => {
+      setState({ demandShift: 0, supplyShift: -12, demandSlope: 1, supplySlope: 1 });
+    });
+
+    document.getElementById("compareBtn").addEventListener("click", () => {
+      state.showOriginal = !state.showOriginal;
+      renderOriginalCurves();
+    });
+
+    drawFrame();
+    syncInputs();
+    render();
+  </script>
+</body>
+</html>
