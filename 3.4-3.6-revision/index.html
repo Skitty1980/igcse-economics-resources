@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Firms Unit Debate Game — IGCSE Economics 3.4–3.6</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+<style>
+  :root {
+    --navy: #1a2744;
+    --navy-deep: #0f1a30;
+    --teal: #0d9488;
+    --teal-deep: #0a766c;
+    --cream: #faf8f4;
+    --cream-warm: #f3eee2;
+    --gold: #d4a843;
+    --gold-deep: #b48a2c;
+    --slate: #475569;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: linear-gradient(140deg, var(--navy) 0%, var(--navy-deep) 100%);
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    color: var(--navy);
+  }
+  .font-serif { font-family: 'Source Serif 4', Georgia, serif; }
+  .font-sans  { font-family: 'DM Sans', system-ui, sans-serif; }
+
+  .grid-square {
+    transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  }
+  .grid-square:hover:not(.claimed) {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 30px rgba(0,0,0,0.18);
+  }
+  .grid-square.claimed-x {
+    background: linear-gradient(160deg, var(--teal) 0%, var(--teal-deep) 100%);
+    color: #fff;
+  }
+  .grid-square.claimed-o {
+    background: linear-gradient(160deg, var(--gold) 0%, var(--gold-deep) 100%);
+    color: #fff;
+  }
+  .modal-backdrop {
+    background: rgba(15, 26, 48, 0.75);
+    backdrop-filter: blur(6px);
+  }
+  .pill-btn {
+    transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+  }
+  .pill-btn:hover { transform: translateY(-2px); }
+  .pill-btn:active { transform: translateY(0); }
+
+  .for-banner {
+    background: linear-gradient(120deg, rgba(13,148,136,0.15), rgba(13,148,136,0.05));
+    border-left: 5px solid var(--teal);
+  }
+  .against-banner {
+    background: linear-gradient(120deg, rgba(212,168,67,0.18), rgba(212,168,67,0.05));
+    border-left: 5px solid var(--gold);
+  }
+
+  /* Pulsing turn indicator */
+  @keyframes softPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.55); }
+    50% { box-shadow: 0 0 0 14px rgba(255,255,255,0); }
+  }
+  .pulse { animation: softPulse 1.8s ease-out infinite; }
+
+  /* Victory entrance */
+  @keyframes victoryIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .victory-in { animation: victoryIn 600ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .float-in { animation: floatIn 320ms ease-out both; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="env,react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// ============================================================================
+//  18 DEBATE STATEMENTS — IGCSE 0455 Firms Unit (3.4 – 3.6)
+//  Each is debatable (no pure-definition prompts) and tagged to a sub-topic.
+// ============================================================================
+const STATEMENTS = [
+  {
+    statement: "Small firms contribute more to the economy than large firms.",
+    topic: "3.4.1 Types of firms",
+    forHints: [
+      "Small firms create most jobs in many economies",
+      "They serve niche markets large firms ignore",
+      "They drive innovation and entrepreneurship",
+      "They keep local supply chains and communities alive"
+    ],
+    againstHints: [
+      "Large firms generate most output and tax revenue",
+      "They achieve economies of scale and lower prices",
+      "They invest more in research, training and exports",
+      "Many small firms fail in their first few years"
+    ]
+  },
+  {
+    statement: "Public sector firms are always less efficient than private sector firms.",
+    topic: "3.4.1 Types of firms",
+    forHints: [
+      "Private firms face competition that forces them to cut waste",
+      "The profit motive rewards efficient managers and workers",
+      "Private firms can hire and fire flexibly",
+      "Public firms often pursue political goals, not efficiency"
+    ],
+    againstHints: [
+      "'Always' is too strong — many public firms perform well",
+      "Public firms aim for social welfare, not just profit",
+      "Some industries (e.g. natural monopolies) work better in public hands",
+      "Private monopolies can also be inefficient with no competition"
+    ]
+  },
+  {
+    statement: "The tertiary sector is the most important sector in a modern economy.",
+    topic: "3.4.1 Types of firms",
+    forHints: [
+      "Services employ the largest share of workers in developed economies",
+      "Banking, education and healthcare are high-value services",
+      "It is less environmentally damaging than primary or secondary",
+      "Vietnam's tertiary sector is the fastest growing of the three"
+    ],
+    againstHints: [
+      "Without primary (food, raw materials) the economy collapses",
+      "Secondary (manufacturing) drives Vietnam's exports and growth",
+      "All three sectors are linked — none is most important alone",
+      "Importance depends on the country's stage of development"
+    ]
+  },
+  {
+    statement: "Horizontal mergers harm consumers more than they help them.",
+    topic: "3.4.2 Mergers",
+    forHints: [
+      "They reduce the number of competing firms in the market",
+      "Less competition usually means higher prices",
+      "Choice of brands and products falls",
+      "The merged firm gains monopoly power"
+    ],
+    againstHints: [
+      "Cost savings from EoS can be passed on as lower prices",
+      "Bigger firms can afford more research and innovation",
+      "Quality may improve as the firm reinvests profits",
+      "Competition authorities can block harmful mergers"
+    ]
+  },
+  {
+    statement: "A vertical merger is the safest type of merger for a firm to undertake.",
+    topic: "3.4.2 Mergers",
+    forHints: [
+      "It secures supplies (backward) or distribution (forward)",
+      "The firm cuts middlemen and reduces costs",
+      "It does not reduce competition in the same market",
+      "It is less likely to be blocked by regulators"
+    ],
+    againstHints: [
+      "Joining different stages is complex and risky",
+      "Managers may lack expertise in the new stage",
+      "Rivals may be cut off from supplies, leading to legal challenges",
+      "It does not bring scale economies the way horizontal mergers do"
+    ]
+  },
+  {
+    statement: "Conglomerate mergers are riskier than they are rewarding.",
+    topic: "3.4.2 Mergers",
+    forHints: [
+      "Managers handle industries they know little about",
+      "Promised synergies are often not delivered",
+      "The merged firm can become too big and slow to manage",
+      "Economies of scale are hard to gain across unrelated businesses"
+    ],
+    againstHints: [
+      "Diversification spreads risk across markets",
+      "If one market falls, others can compensate",
+      "Brand and management skills can transfer between sectors",
+      "Successful conglomerates exist (e.g. Vingroup in Vietnam)"
+    ]
+  },
+  {
+    statement: "Larger firms always achieve lower average costs than smaller firms.",
+    topic: "3.4.3 Economies of scale",
+    forHints: [
+      "Large firms benefit from internal EoS (bulk-buying, technical, financial)",
+      "They spread fixed costs over more output",
+      "They access cheaper finance from banks",
+      "They can specialise workers (division of labour)"
+    ],
+    againstHints: [
+      "'Always' is wrong — diseconomies of scale exist",
+      "Communication and coordination problems raise costs as firms grow",
+      "Worker motivation can fall in very large firms",
+      "Some industries do not benefit from scale (craft, niche)"
+    ]
+  },
+  {
+    statement: "External economies of scale matter more than internal ones.",
+    topic: "3.4.3 Economies of scale",
+    forHints: [
+      "External EoS benefit every firm in the industry, not just one",
+      "They include better infrastructure, trained labour, supplier networks",
+      "They make whole regions competitive (e.g. Silicon Valley, Saigon Hi-Tech Park)",
+      "They are durable and hard for rivals to copy"
+    ],
+    againstHints: [
+      "A firm controls its internal EoS but not external ones",
+      "Most cost savings come from internal sources",
+      "External EoS are not within management's control",
+      "Internal EoS scale directly with the firm's own decisions"
+    ]
+  },
+  {
+    statement: "Diseconomies of scale are inevitable for any firm that grows too large.",
+    topic: "3.4.3 Economies of scale",
+    forHints: [
+      "Communication problems grow with firm size",
+      "Coordinating many departments becomes harder",
+      "Workers feel less valued and motivation falls",
+      "Layers of management slow down decisions"
+    ],
+    againstHints: [
+      "Good management structures can prevent diseconomies",
+      "Modern technology reduces coordination costs",
+      "'Inevitable' is too strong — many large firms thrive",
+      "Firms can decentralise to keep a small-team feel"
+    ]
+  },
+  {
+    statement: "Capital-intensive production is always better than labour-intensive production.",
+    topic: "3.5.2 Production methods",
+    forHints: [
+      "Machines work faster and more consistently than humans",
+      "Output quality is more uniform",
+      "Long-run costs fall as machines replace wages",
+      "Capital-intensive production scales easily"
+    ],
+    againstHints: [
+      "High initial capital cost is risky",
+      "Labour-intensive suits low-wage economies like Vietnam",
+      "Some products (services, crafts) need a human touch",
+      "Capital-intensive production reduces employment"
+    ]
+  },
+  {
+    statement: "In Vietnam, labour-intensive production will remain dominant for decades.",
+    topic: "3.5.2 Production methods",
+    forHints: [
+      "Wages are still low compared with developed economies",
+      "Vietnam's competitive advantage is its young workforce",
+      "Many export industries (textiles, footwear) are labour-led",
+      "Capital is more expensive than labour in Vietnam right now"
+    ],
+    againstHints: [
+      "Wages are rising — the labour cost advantage is shrinking",
+      "FDI now includes high-tech, capital-intensive plants",
+      "Government policy is pushing higher-productivity sectors",
+      "Automation is spreading globally and Vietnam will follow"
+    ]
+  },
+  {
+    statement: "Improving productivity is the single most important goal for any firm.",
+    topic: "3.5.3 Production & productivity",
+    forHints: [
+      "Higher productivity lowers average costs",
+      "It allows firms to compete on price and quality",
+      "It raises profit per worker",
+      "It is the basis of long-run growth"
+    ],
+    againstHints: [
+      "Survival, profit and growth are also important objectives",
+      "A firm with high productivity but no demand will still fail",
+      "Workers may resist productivity drives, harming morale",
+      "Some firms (social enterprises) prioritise welfare over productivity"
+    ]
+  },
+  {
+    statement: "Investment in capital always raises productivity.",
+    topic: "3.5.3 Production & productivity",
+    forHints: [
+      "Modern machines produce more output per worker",
+      "Capital allows division of labour and specialisation",
+      "It reduces human error",
+      "Capital deepening drives long-run productivity growth"
+    ],
+    againstHints: [
+      "Workers must be trained — without training, productivity may fall",
+      "Some investment is wasted on the wrong technology",
+      "Productivity also depends on motivation, organisation and management",
+      "'Always' is too strong — there are diminishing returns to capital"
+    ]
+  },
+  {
+    statement: "Fixed costs are more dangerous to a firm than variable costs.",
+    topic: "3.6.1 Costs of production",
+    forHints: [
+      "Fixed costs must be paid even when output is zero",
+      "High fixed costs make it hard for new firms to enter",
+      "They squeeze profit if sales fall",
+      "Firms with high FC suffer most in recessions"
+    ],
+    againstHints: [
+      "Variable costs can rise quickly with raw material prices",
+      "VC scales with output, so high VC limits profit per unit",
+      "Energy and wage shocks hit firms with high VC hard",
+      "Fixed costs spread over more output as the firm grows — that is an advantage"
+    ]
+  },
+  {
+    statement: "A firm's average total cost will always fall as output rises.",
+    topic: "3.6.2 Cost calculations",
+    forHints: [
+      "AFC always falls as fixed costs spread over more units",
+      "Bulk-buying lowers input costs",
+      "Specialisation rises with output",
+      "In the early stages of growth, ATC clearly falls"
+    ],
+    againstHints: [
+      "Diseconomies of scale eventually push ATC back up",
+      "The ATC curve is U-shaped — not falling forever",
+      "At very high output, coordination costs rise",
+      "Variable cost per unit can rise if inputs become scarce"
+    ]
+  },
+  {
+    statement: "A firm's revenue tells you more about its success than its profit.",
+    topic: "3.6.3–3.6.4 Revenue",
+    forHints: [
+      "High revenue shows strong customer demand",
+      "It indicates market share and brand power",
+      "Revenue growth attracts investment",
+      "A firm with rising revenue can scale into profit later (e.g. tech start-ups)"
+    ],
+    againstHints: [
+      "A firm can have huge revenue and still lose money",
+      "Profit shows whether the business model actually works",
+      "Profit funds reinvestment and survival",
+      "Investors ultimately care about profit, not just revenue"
+    ]
+  },
+  {
+    statement: "Profit maximisation should be every firm's only objective.",
+    topic: "3.6.5 Objectives of firms",
+    forHints: [
+      "Profit funds investment, growth and survival",
+      "Shareholders expect a return for their capital",
+      "Profit signals which products consumers want",
+      "Without profit, firms cannot pay workers or suppliers"
+    ],
+    againstHints: [
+      "Survival comes first for new firms",
+      "Some firms aim for growth even at the cost of short-run profit",
+      "Social welfare matters — firms also serve communities",
+      "Pure profit-max can damage workers, the environment and reputation"
+    ]
+  },
+  {
+    statement: "A firm that prioritises social welfare cannot survive in a competitive market.",
+    topic: "3.6.5 Objectives of firms",
+    forHints: [
+      "Higher costs for ethical inputs make products more expensive",
+      "Profit margins are lower if welfare is the priority",
+      "Competitors will undercut on price",
+      "Investors prefer firms that focus on financial returns"
+    ],
+    againstHints: [
+      "Social-welfare branding attracts loyal customers",
+      "Firms like The Body Shop and Patagonia thrive on it",
+      "Government contracts often favour socially responsible firms",
+      "Long-term reputation is worth more than short-term profit"
+    ]
+  }
+];
+
+// ============================================================================
+//  Helpers
+// ============================================================================
+const shuffle = (arr) => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+const WIN_LINES = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+const checkWinner = (squares) => {
+  for (const line of WIN_LINES) {
+    const [a,b,c] = line;
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return { winner: squares[a], line };
+    }
+  }
+  return null;
+};
+
+const fireConfetti = (color) => {
+  if (typeof confetti !== 'function') return;
+  const palettes = {
+    teal: ['#0d9488', '#14b8a6', '#5eead4', '#faf8f4', '#d4a843'],
+    gold: ['#d4a843', '#f4c562', '#facc15', '#faf8f4', '#0d9488']
+  };
+  const colors = palettes[color] || palettes.teal;
+  const duration = 2200;
+  const end = Date.now() + duration;
+  (function frame(){
+    confetti({ particleCount: 4, angle: 60,  spread: 60, startVelocity: 55, origin: { x: 0,   y: 0.7 }, colors });
+    confetti({ particleCount: 4, angle: 120, spread: 60, startVelocity: 55, origin: { x: 1,   y: 0.7 }, colors });
+    confetti({ particleCount: 6, angle: 90,  spread: 90, startVelocity: 45, origin: { x: 0.5, y: 0.3 }, colors });
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+};
+
+// ============================================================================
+//  App
+// ============================================================================
+function App() {
+  // ------- top-level phase
+  const [phase, setPhase] = useState('setup'); // setup | playing | round-complete | tournament-complete
+  const [teamX, setTeamX] = useState({ name: 'Team X', symbol: '✕', color: 'teal' });
+  const [teamO, setTeamO] = useState({ name: 'Team O', symbol: '○', color: 'gold' });
+
+  // ------- tournament state (across rounds)
+  const [roundNumber, setRoundNumber] = useState(1);
+  const [roundsWon, setRoundsWon] = useState({ X: 0, O: 0 });
+  const [carryoverPool, setCarryoverPool] = useState([]); // statements still un-used across rounds
+  const [roundResult, setRoundResult] = useState(null);   // { winner, mode } of the round just finished
+  const [finalWinner, setFinalWinner] = useState(null);   // 'X' | 'O' once tournament is done
+
+  // ------- per-round state
+  const [boardStatements, setBoardStatements] = useState([]);   // length 9
+  const [unusedPool, setUnusedPool] = useState([]);             // statements not on this round's board (tiebreaker source)
+  const [squares, setSquares] = useState(Array(9).fill(null));
+  const [currentTurn, setCurrentTurn] = useState('X');
+
+  // ------- modal state
+  const [modal, setModal] = useState(null);
+  const [timer, setTimer] = useState(90);
+  const [timerActive, setTimerActive] = useState(false);
+
+  // ------- timer effect
+  useEffect(() => {
+    if (!modal || !timerActive) return;
+    if (timer <= 0) return;
+    const id = setInterval(() => setTimer(t => Math.max(0, t - 1)), 1000);
+    return () => clearInterval(id);
+  }, [modal, timerActive, timer]);
+
+  // ------- deal a round's board out of a pool, reshuffling if pool < 9
+  const dealRoundBoard = (poolToUse) => {
+    if (poolToUse.length >= 9) {
+      return { board: poolToUse.slice(0, 9), carryover: poolToUse.slice(9) };
+    }
+    const reshuffled = shuffle(STATEMENTS);
+    return { board: reshuffled.slice(0, 9), carryover: reshuffled.slice(9) };
+  };
+
+  // ------- begin a fresh tournament (preserves team names)
+  const startTournament = () => {
+    const shuffled = shuffle(STATEMENTS);
+    const { board, carryover } = dealRoundBoard(shuffled);
+    setBoardStatements(board);
+    setUnusedPool(carryover);
+    setCarryoverPool(carryover);
+    setSquares(Array(9).fill(null));
+    setCurrentTurn('X');
+    setRoundNumber(1);
+    setRoundsWon({ X: 0, O: 0 });
+    setRoundResult(null);
+    setFinalWinner(null);
+    setModal(null);
+    setTimer(90);
+    setTimerActive(false);
+    setPhase('playing');
+  };
+
+  // ------- begin the next round of the current tournament
+  const startNextRound = () => {
+    const { board, carryover } = dealRoundBoard(carryoverPool);
+    const newRoundNumber = roundNumber + 1;
+    setBoardStatements(board);
+    setUnusedPool(carryover.length > 0 ? carryover : STATEMENTS.filter(s => !board.includes(s)));
+    setCarryoverPool(carryover);
+    setSquares(Array(9).fill(null));
+    setCurrentTurn(newRoundNumber % 2 === 1 ? 'X' : 'O'); // alternate who starts each round
+    setRoundNumber(newRoundNumber);
+    setRoundResult(null);
+    setModal(null);
+    setTimer(90);
+    setTimerActive(false);
+    setPhase('playing');
+  };
+
+  // ------- back to setup screen
+  const resetToSetup = () => {
+    setPhase('setup');
+    setSquares(Array(9).fill(null));
+    setBoardStatements([]);
+    setUnusedPool([]);
+    setCarryoverPool([]);
+    setRoundNumber(1);
+    setRoundsWon({ X: 0, O: 0 });
+    setRoundResult(null);
+    setFinalWinner(null);
+    setModal(null);
+  };
+
+  // ------- click a square
+  const handleSquareClick = (idx) => {
+    if (squares[idx]) return;
+    if (modal) return;
+    if (phase !== 'playing') return;
+    const statement = boardStatements[idx];
+    const currentForTeam = Math.random() < 0.5 ? 'X' : 'O';
+    const otherTeam      = currentForTeam === 'X' ? 'O' : 'X';
+    setModal({
+      squareIdx: idx,
+      statement,
+      forTeamKey:     currentForTeam,
+      againstTeamKey: otherTeam,
+      hintsRevealed:  false,
+      judgeMode:      false,
+      isTiebreaker:   false
+    });
+    setTimer(90);
+    setTimerActive(true);
+  };
+
+  const passTurn = () => setCurrentTurn(t => (t === 'X' ? 'O' : 'X'));
+
+  const closeModal = () => {
+    setModal(null);
+    setTimerActive(false);
+  };
+
+  // ------- a round has been won — record it, decide whether tournament continues
+  const finishRound = (winnerKey, mode) => {
+    const newRoundsWon = { ...roundsWon, [winnerKey]: roundsWon[winnerKey] + 1 };
+    setRoundsWon(newRoundsWon);
+    setRoundResult({ winner: winnerKey, mode });
+
+    const team = winnerKey === 'X' ? teamX : teamO;
+    fireConfetti(team.color);
+
+    // Best-of-3: ends if a team reaches 2 wins, or if all 3 rounds played
+    if (newRoundsWon.X >= 2 || newRoundsWon.O >= 2 || roundNumber >= 3) {
+      setFinalWinner(newRoundsWon.X > newRoundsWon.O ? 'X' : 'O');
+      setPhase('tournament-complete');
+    } else {
+      setPhase('round-complete');
+    }
+  };
+
+  // ------- judge a debate
+  const judge = (winnerKey) => {
+    if (!modal) return;
+    if (modal.isTiebreaker) {
+      closeModal();
+      finishRound(winnerKey, 'tiebreaker');
+      return;
+    }
+    if (winnerKey === 'draw') {
+      closeModal();
+      passTurn();
+      return;
+    }
+    const next = squares.slice();
+    next[modal.squareIdx] = winnerKey;
+    setSquares(next);
+    closeModal();
+    const w = checkWinner(next);
+    if (w) {
+      finishRound(w.winner, 'three-in-row');
+      return;
+    }
+    if (next.every(s => s !== null)) {
+      const xCount = next.filter(s => s === 'X').length;
+      const oCount = next.filter(s => s === 'O').length;
+      if (xCount > oCount) { finishRound('X', 'most-squares'); return; }
+      if (oCount > xCount) { finishRound('O', 'most-squares'); return; }
+      // tied — open tiebreaker modal using a fresh statement
+      const tieS = unusedPool.length > 0
+        ? unusedPool[Math.floor(Math.random() * unusedPool.length)]
+        : STATEMENTS[Math.floor(Math.random() * STATEMENTS.length)];
+      const currentForTeam = Math.random() < 0.5 ? 'X' : 'O';
+      const otherTeam      = currentForTeam === 'X' ? 'O' : 'X';
+      setModal({
+        squareIdx: -1,
+        statement: tieS,
+        forTeamKey:     currentForTeam,
+        againstTeamKey: otherTeam,
+        hintsRevealed:  false,
+        judgeMode:      false,
+        isTiebreaker:   true
+      });
+      setTimer(90);
+      setTimerActive(true);
+      return;
+    }
+    passTurn();
+  };
+
+  const skipSquare = () => { closeModal(); passTurn(); };
+  const showHints  = () => modal && setModal({ ...modal, hintsRevealed: true });
+  const goToJudge  = () => modal && setModal({ ...modal, hintsRevealed: true, judgeMode: true });
+
+  // ============================================================================
+  //  RENDER
+  // ============================================================================
+  if (phase === 'setup') {
+    return (
+      <SetupScreen
+        teamX={teamX} setTeamX={setTeamX}
+        teamO={teamO} setTeamO={setTeamO}
+        onStart={startTournament}
+      />
+    );
+  }
+
+  if (phase === 'round-complete') {
+    return (
+      <RoundCompleteScreen
+        teamX={teamX}
+        teamO={teamO}
+        roundNumber={roundNumber}
+        roundsWon={roundsWon}
+        roundResult={roundResult}
+        onNext={startNextRound}
+        onReset={resetToSetup}
+      />
+    );
+  }
+
+  if (phase === 'tournament-complete') {
+    return (
+      <TournamentVictoryScreen
+        teamX={teamX}
+        teamO={teamO}
+        finalWinner={finalWinner}
+        roundsWon={roundsWon}
+        onNewTournament={startTournament}
+        onReset={resetToSetup}
+      />
+    );
+  }
+
+  // playing phase
+  return (
+    <div className="min-h-screen w-full px-6 py-6 flex flex-col items-center">
+      <Header
+        teamX={teamX}
+        teamO={teamO}
+        squares={squares}
+        currentTurn={currentTurn}
+        roundNumber={roundNumber}
+        roundsWon={roundsWon}
+        onReset={resetToSetup}
+      />
+
+      <Board
+        squares={squares}
+        boardStatements={boardStatements}
+        teamX={teamX} teamO={teamO}
+        onSquareClick={handleSquareClick}
+      />
+
+      <Footer />
+
+      {modal && (
+        <DebateModal
+          modal={modal}
+          teamX={teamX} teamO={teamO}
+          timer={timer}
+          timerActive={timerActive}
+          onTogglePause={() => setTimerActive(a => !a)}
+          onShowHints={showHints}
+          onGoToJudge={goToJudge}
+          onJudge={judge}
+          onSkip={skipSquare}
+        />
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+//  SetupScreen
+// ============================================================================
+function SetupScreen({ teamX, setTeamX, teamO, setTeamO, onStart }) {
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center px-6 py-12">
+      <div className="w-full max-w-2xl bg-[var(--cream)] rounded-3xl shadow-2xl p-10 victory-in" style={{background:'var(--cream)'}}>
+        <div className="text-center mb-2 text-sm tracking-[0.25em] uppercase font-sans" style={{color:'var(--slate)'}}>
+          IGCSE Economics 0455 · Unit 3.4 – 3.6
+        </div>
+        <h1 className="font-serif text-5xl font-bold text-center" style={{color:'var(--navy)'}}>
+          The Firms Debate
+        </h1>
+        <p className="text-center mt-3 mb-10 font-sans text-lg" style={{color:'var(--slate)'}}>
+          A tic-tac-toe revision tournament. <strong>Best of 3 rounds.</strong> Pick a square, debate a statement, claim it for your team.
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          <TeamInput
+            label="Team ✕"
+            colorVar="--teal"
+            symbol="✕"
+            value={teamX.name}
+            onChange={(v) => setTeamX({ ...teamX, name: v })}
+          />
+          <TeamInput
+            label="Team ○"
+            colorVar="--gold"
+            symbol="○"
+            value={teamO.name}
+            onChange={(v) => setTeamO({ ...teamO, name: v })}
+          />
+        </div>
+
+        <button
+          onClick={onStart}
+          className="pill-btn w-full mt-10 py-5 rounded-2xl font-sans font-bold text-2xl text-white shadow-lg"
+          style={{background: 'linear-gradient(135deg, var(--navy), var(--teal))'}}
+        >
+          Start Tournament →
+        </button>
+
+        <div className="mt-8 text-xs font-sans text-center" style={{color:'var(--slate)'}}>
+          Best of 3 rounds · 9 statements per round · 18-statement pool · projected for whole-class play
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TeamInput({ label, colorVar, symbol, value, onChange }) {
+  return (
+    <div className="rounded-2xl p-6" style={{background:'var(--cream-warm)'}}>
+      <div className="flex items-center gap-3 mb-3">
+        <div
+          className="w-12 h-12 rounded-xl flex items-center justify-center text-3xl font-bold text-white"
+          style={{background: `var(${colorVar})`}}
+        >
+          {symbol}
+        </div>
+        <div className="font-sans text-sm uppercase tracking-wider font-semibold" style={{color:'var(--slate)'}}>
+          {label}
+        </div>
+      </div>
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Enter team name"
+        className="w-full px-4 py-3 rounded-xl border-2 font-sans text-lg focus:outline-none"
+        style={{borderColor: `var(${colorVar})`, background:'#fff', color:'var(--navy)'}}
+      />
+    </div>
+  );
+}
+
+// ============================================================================
+//  Header
+// ============================================================================
+function Header({ teamX, teamO, squares, currentTurn, roundNumber, roundsWon, onReset }) {
+  const xCount = squares.filter(s => s === 'X').length;
+  const oCount = squares.filter(s => s === 'O').length;
+  const activeTeam = currentTurn === 'X' ? teamX : teamO;
+  const activeColor = currentTurn === 'X' ? 'var(--teal)' : 'var(--gold)';
+
+  return (
+    <div className="w-full max-w-6xl flex flex-col gap-4 mb-6 px-2">
+      {/* Tournament strip — round + rounds-won dots */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div
+            className="px-5 py-2 rounded-full font-sans font-bold text-white text-base"
+            style={{background:'rgba(255,255,255,0.12)', border:'1px solid rgba(255,255,255,0.22)'}}
+          >
+            Round {roundNumber} of 3
+          </div>
+          <div
+            className="px-5 py-2 rounded-full font-sans text-white flex items-center gap-4"
+            style={{background:'rgba(255,255,255,0.12)', border:'1px solid rgba(255,255,255,0.22)'}}
+          >
+            <span className="opacity-70 text-xs uppercase tracking-[0.2em] font-bold">Tournament</span>
+            <RoundDots team={teamX} count={roundsWon.X} colorVar="--teal" />
+            <span className="text-white/40 font-bold">–</span>
+            <RoundDots team={teamO} count={roundsWon.O} colorVar="--gold" />
+          </div>
+        </div>
+        <button
+          onClick={onReset}
+          className="pill-btn px-5 py-3 rounded-full font-sans font-semibold text-white/80 hover:text-white border border-white/30"
+        >
+          ↺ Reset Tournament
+        </button>
+      </div>
+
+      {/* Round-score + turn strip */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3">
+          <ScorePill team={teamX} count={xCount} colorVar="--teal" symbol="✕" active={currentTurn === 'X'} />
+          <div className="text-white/40 text-2xl font-light">vs</div>
+          <ScorePill team={teamO} count={oCount} colorVar="--gold" symbol="○" active={currentTurn === 'O'} />
+        </div>
+        <div
+          className="px-6 py-3 rounded-full font-sans font-bold text-white text-lg pulse"
+          style={{background: activeColor}}
+        >
+          {activeTeam.name}'s turn — pick a square
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RoundDots({ team, count, colorVar }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="font-bold text-sm">{team.name}</span>
+      <div className="flex gap-1">
+        {[0,1,2].map(i => (
+          <div
+            key={i}
+            className="w-3.5 h-3.5 rounded-full transition-all"
+            style={{
+              background: i < count ? `var(${colorVar})` : 'rgba(255,255,255,0.15)',
+              border: i < count ? 'none' : '1px solid rgba(255,255,255,0.35)',
+              boxShadow: i < count ? '0 0 8px rgba(255,255,255,0.25)' : 'none'
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ScorePill({ team, count, colorVar, symbol, active }) {
+  return (
+    <div
+      className="flex items-center gap-3 px-4 py-3 rounded-2xl font-sans"
+      style={{
+        background: active ? `var(${colorVar})` : 'rgba(255,255,255,0.08)',
+        color: '#fff',
+        border: active ? 'none' : '1px solid rgba(255,255,255,0.18)',
+        minWidth: 220
+      }}
+    >
+      <div className="text-3xl font-bold leading-none">{symbol}</div>
+      <div className="flex flex-col leading-tight">
+        <div className="text-xs uppercase tracking-wider opacity-80">{team.name}</div>
+        <div className="text-2xl font-bold">{count} {count === 1 ? 'square' : 'squares'}</div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+//  Board
+// ============================================================================
+function Board({ squares, boardStatements, teamX, teamO, onSquareClick }) {
+  return (
+    <div className="w-full max-w-3xl">
+      <div className="grid grid-cols-3 gap-4 aspect-square">
+        {squares.map((sq, idx) => (
+          <Square
+            key={idx}
+            idx={idx}
+            claim={sq}
+            topic={boardStatements[idx]?.topic}
+            onClick={() => onSquareClick(idx)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Square({ idx, claim, topic, onClick }) {
+  const isClaimed = claim !== null;
+  const claimClass =
+    claim === 'X' ? 'claimed-x claimed' :
+    claim === 'O' ? 'claimed-o claimed' : '';
+
+  return (
+    <button
+      onClick={onClick}
+      disabled={isClaimed}
+      className={`grid-square ${claimClass} relative rounded-3xl flex items-center justify-center font-bold shadow-xl ${isClaimed ? 'cursor-default' : 'cursor-pointer'}`}
+      style={{
+        background: isClaimed ? undefined : 'var(--cream)',
+        color: isClaimed ? '#fff' : 'var(--navy)',
+        minHeight: 140
+      }}
+    >
+      {isClaimed ? (
+        <span className="font-serif" style={{fontSize: '7rem', lineHeight: 1}}>
+          {claim === 'X' ? '✕' : '○'}
+        </span>
+      ) : (
+        <>
+          <span className="font-serif" style={{fontSize: '5rem', color:'var(--navy)', lineHeight: 1}}>
+            {idx + 1}
+          </span>
+          {topic && (
+            <span
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs font-sans px-3 py-1 rounded-full"
+              style={{background:'rgba(26,39,68,0.06)', color:'var(--slate)'}}
+            >
+              {topic.split(' ')[0]}
+            </span>
+          )}
+        </>
+      )}
+    </button>
+  );
+}
+
+function Footer() {
+  return (
+    <div className="mt-6 text-white/50 text-xs font-sans tracking-wide uppercase">
+      Statements span IGCSE 0455 · Topics 3.4, 3.5 & 3.6
+    </div>
+  );
+}
+
+// ============================================================================
+//  DebateModal
+// ============================================================================
+function DebateModal({ modal, teamX, teamO, timer, timerActive, onTogglePause, onShowHints, onGoToJudge, onJudge, onSkip }) {
+  const forTeam     = modal.forTeamKey     === 'X' ? teamX : teamO;
+  const againstTeam = modal.againstTeamKey === 'X' ? teamX : teamO;
+  const forColor     = modal.forTeamKey     === 'X' ? 'var(--teal)' : 'var(--gold)';
+  const againstColor = modal.againstTeamKey === 'X' ? 'var(--teal)' : 'var(--gold)';
+
+  const mins = Math.floor(timer / 60);
+  const secs = timer % 60;
+  const timeStr = `${mins}:${secs.toString().padStart(2,'0')}`;
+  const timeUp = timer <= 0;
+
+  return (
+    <div className="fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-6 overflow-y-auto">
+      <div className="w-full max-w-5xl bg-[var(--cream)] rounded-3xl shadow-2xl p-8 md:p-10 float-in" style={{background:'var(--cream)'}}>
+        {/* Top row: topic tag + tiebreaker indicator + timer */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3">
+            <div
+              className="px-4 py-2 rounded-full font-sans text-sm font-semibold"
+              style={{background:'var(--navy)', color:'#fff'}}
+            >
+              {modal.statement.topic}
+            </div>
+            {modal.isTiebreaker && (
+              <div
+                className="px-4 py-2 rounded-full font-sans text-sm font-bold"
+                style={{background:'var(--gold)', color:'#fff'}}
+              >
+                ⚡ TIEBREAKER — winner takes the round
+              </div>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <div
+              className="px-5 py-2 rounded-full font-sans font-bold text-2xl tabular-nums"
+              style={{
+                background: timeUp ? '#fee2e2' : '#fff',
+                color: timeUp ? '#991b1b' : 'var(--navy)',
+                border: `2px solid ${timeUp ? '#dc2626' : 'var(--navy)'}`
+              }}
+            >
+              ⏱ {timeUp ? "TIME'S UP" : timeStr}
+            </div>
+            <button
+              onClick={onTogglePause}
+              className="pill-btn px-4 py-2 rounded-full font-sans font-semibold border-2"
+              style={{borderColor:'var(--navy)', color:'var(--navy)'}}
+              disabled={timeUp}
+            >
+              {timerActive ? '⏸ Pause' : '▶ Resume'}
+            </button>
+          </div>
+        </div>
+
+        {/* Statement */}
+        <div className="rounded-2xl p-8 mb-6" style={{background:'var(--cream-warm)'}}>
+          <div className="font-sans text-xs uppercase tracking-[0.2em] mb-3" style={{color:'var(--slate)'}}>
+            Debate this statement:
+          </div>
+          <div className="font-serif font-semibold leading-snug" style={{fontSize:'2rem', color:'var(--navy)'}}>
+            "{modal.statement.statement}"
+          </div>
+        </div>
+
+        {/* FOR / AGAINST banners */}
+        <div className="grid md:grid-cols-2 gap-4 mb-6">
+          <div className="for-banner rounded-2xl p-5">
+            <div className="font-sans text-xs uppercase tracking-[0.2em] font-bold" style={{color: forColor}}>
+              FOR — Arguing IN FAVOUR
+            </div>
+            <div className="font-serif text-2xl font-bold mt-1" style={{color:'var(--navy)'}}>
+              {forTeam.name}
+            </div>
+          </div>
+          <div className="against-banner rounded-2xl p-5">
+            <div className="font-sans text-xs uppercase tracking-[0.2em] font-bold" style={{color: againstColor}}>
+              AGAINST — Arguing OPPOSED
+            </div>
+            <div className="font-serif text-2xl font-bold mt-1" style={{color:'var(--navy)'}}>
+              {againstTeam.name}
+            </div>
+          </div>
+        </div>
+
+        {/* Hints panel */}
+        {modal.hintsRevealed ? (
+          <div className="grid md:grid-cols-2 gap-4 mb-6 float-in">
+            <HintPanel
+              title={`Arguments FOR (${forTeam.name})`}
+              colorVar="--teal"
+              hints={modal.statement.forHints}
+              isFor={true}
+              forTeamKey={modal.forTeamKey}
+            />
+            <HintPanel
+              title={`Arguments AGAINST (${againstTeam.name})`}
+              colorVar="--gold"
+              hints={modal.statement.againstHints}
+              isFor={false}
+              forTeamKey={modal.forTeamKey}
+            />
+          </div>
+        ) : (
+          <div className="mb-6 text-center font-sans text-sm" style={{color:'var(--slate)'}}>
+            Hints hidden — let teams argue first, then reveal as needed
+          </div>
+        )}
+
+        {/* Bottom actions */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t" style={{borderColor:'rgba(26,39,68,0.12)'}}>
+          <div className="flex flex-wrap gap-3">
+            {!modal.hintsRevealed && (
+              <button
+                onClick={onShowHints}
+                className="pill-btn px-5 py-3 rounded-full font-sans font-semibold border-2"
+                style={{borderColor:'var(--navy)', color:'var(--navy)'}}
+              >
+                💡 Show Argument Hints
+              </button>
+            )}
+            {!modal.judgeMode && (
+              <button
+                onClick={onGoToJudge}
+                className="pill-btn px-6 py-3 rounded-full font-sans font-bold text-white shadow-lg"
+                style={{background: 'linear-gradient(135deg, var(--navy), var(--teal))'}}
+              >
+                ⚖️ Time to Judge
+              </button>
+            )}
+            {!modal.isTiebreaker && (
+              <button
+                onClick={onSkip}
+                className="pill-btn px-5 py-3 rounded-full font-sans font-semibold"
+                style={{color:'var(--slate)', background:'transparent'}}
+              >
+                ⤴ Skip this square
+              </button>
+            )}
+          </div>
+
+          {modal.judgeMode && (
+            <div className="flex flex-wrap gap-2 float-in">
+              <JudgeBtn
+                label={`${forTeam.name} wins`}
+                color={forColor}
+                onClick={() => onJudge(modal.forTeamKey)}
+              />
+              <JudgeBtn
+                label={`${againstTeam.name} wins`}
+                color={againstColor}
+                onClick={() => onJudge(modal.againstTeamKey)}
+              />
+              {!modal.isTiebreaker && (
+                <button
+                  onClick={() => onJudge('draw')}
+                  className="pill-btn px-5 py-3 rounded-full font-sans font-bold border-2"
+                  style={{borderColor:'var(--slate)', color:'var(--slate)'}}
+                >
+                  Draw — re-pick later
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HintPanel({ title, colorVar, hints, isFor, forTeamKey }) {
+  return (
+    <div className="rounded-2xl p-5 bg-white shadow-sm border-2" style={{borderColor:`var(${colorVar})`}}>
+      <div className="font-sans text-xs uppercase tracking-[0.2em] font-bold mb-3" style={{color:`var(${colorVar})`}}>
+        {title}
+      </div>
+      <ul className="space-y-2">
+        {hints.map((h, i) => (
+          <li key={i} className="font-sans text-base flex gap-2 items-start" style={{color:'var(--navy)'}}>
+            <span className="mt-1.5 w-2 h-2 rounded-full flex-shrink-0" style={{background:`var(${colorVar})`}}></span>
+            <span>{h}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function JudgeBtn({ label, color, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="pill-btn px-5 py-3 rounded-full font-sans font-bold text-white shadow-lg"
+      style={{background: color}}
+    >
+      ✓ {label}
+    </button>
+  );
+}
+
+// ============================================================================
+//  RoundCompleteScreen — between rounds 1→2 and 2→3
+// ============================================================================
+function RoundCompleteScreen({ teamX, teamO, roundNumber, roundsWon, roundResult, onNext, onReset }) {
+  const winningTeam = roundResult.winner === 'X' ? teamX : teamO;
+  const winningColorVar = roundResult.winner === 'X' ? '--teal' : '--gold';
+  const symbol = roundResult.winner === 'X' ? '✕' : '○';
+
+  const modeLabel = roundResult.mode === 'three-in-row'
+    ? 'Three in a row!'
+    : roundResult.mode === 'most-squares'
+      ? 'Most squares claimed!'
+      : 'Tiebreaker won!';
+
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center p-6">
+      <div
+        className="w-full max-w-3xl rounded-[2.5rem] shadow-2xl p-10 text-center victory-in"
+        style={{background: `linear-gradient(135deg, var(${winningColorVar}), var(--cream))`}}
+      >
+        <div className="font-sans text-xs uppercase tracking-[0.3em] mb-3 font-bold" style={{color:'var(--navy)'}}>
+          Round {roundNumber} of 3 · {modeLabel}
+        </div>
+        <div
+          className="mx-auto mb-6 w-32 h-32 rounded-full flex items-center justify-center font-serif font-bold text-white shadow-2xl"
+          style={{background: `var(${winningColorVar})`, fontSize:'7rem', lineHeight:1}}
+        >
+          {symbol}
+        </div>
+        <h2 className="font-serif text-5xl font-bold mb-2" style={{color:'var(--navy)'}}>
+          {winningTeam.name} take Round {roundNumber}!
+        </h2>
+
+        {/* Tournament scoreboard */}
+        <div className="my-8 inline-flex items-center gap-8 px-8 py-5 rounded-3xl" style={{background:'rgba(26,39,68,0.06)'}}>
+          <TeamScoreBlock team={teamX} count={roundsWon.X} colorVar="--teal" symbol="✕" />
+          <span className="font-serif text-3xl" style={{color:'rgba(26,39,68,0.4)'}}>–</span>
+          <TeamScoreBlock team={teamO} count={roundsWon.O} colorVar="--gold" symbol="○" />
+        </div>
+
+        <p className="font-sans text-base mb-8" style={{color:'var(--navy)', opacity:0.7}}>
+          {roundsWon.X === 1 && roundsWon.O === 1
+            ? 'Tied 1–1 — the next round decides the tournament.'
+            : `${winningTeam.name} need ${2 - roundsWon[roundResult.winner]} more round${2 - roundsWon[roundResult.winner] === 1 ? '' : 's'} to win the tournament.`}
+        </p>
+
+        <div className="flex flex-wrap gap-4 justify-center">
+          <button
+            onClick={onNext}
+            className="pill-btn px-8 py-4 rounded-full font-sans font-bold text-xl text-white shadow-lg"
+            style={{background:'var(--navy)'}}
+          >
+            Start Round {roundNumber + 1} →
+          </button>
+          <button
+            onClick={onReset}
+            className="pill-btn px-8 py-4 rounded-full font-sans font-bold text-xl border-2"
+            style={{borderColor:'var(--navy)', color:'var(--navy)', background:'transparent'}}
+          >
+            ↩ End Tournament
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TeamScoreBlock({ team, count, colorVar, symbol }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="flex items-center gap-2">
+        <span className="font-serif font-bold text-2xl" style={{color:`var(${colorVar})`}}>{symbol}</span>
+        <span className="font-sans text-sm uppercase tracking-wider font-bold" style={{color:'var(--navy)'}}>{team.name}</span>
+      </div>
+      <div className="font-serif font-bold text-6xl tabular-nums" style={{color:'var(--navy)'}}>{count}</div>
+    </div>
+  );
+}
+
+// ============================================================================
+//  TournamentVictoryScreen — best-of-3 winner
+// ============================================================================
+function TournamentVictoryScreen({ teamX, teamO, finalWinner, roundsWon, onNewTournament, onReset }) {
+  const team = finalWinner === 'X' ? teamX : teamO;
+  const colorVar = team.color === 'teal' ? '--teal' : '--gold';
+  const symbol = finalWinner === 'X' ? '✕' : '○';
+  const winnerScore = roundsWon[finalWinner];
+  const loserScore  = roundsWon[finalWinner === 'X' ? 'O' : 'X'];
+
+  return (
+    <div className="min-h-screen w-full flex items-center justify-center p-6">
+      <div
+        className="w-full max-w-3xl rounded-[2.5rem] shadow-2xl p-12 text-center victory-in"
+        style={{background: `linear-gradient(135deg, var(${colorVar}), var(--cream))`}}
+      >
+        <div className="font-sans text-sm uppercase tracking-[0.3em] mb-4 font-bold" style={{color:'var(--navy)'}}>
+          Tournament champions
+        </div>
+        <div
+          className="mx-auto mb-6 w-40 h-40 rounded-full flex items-center justify-center font-serif font-bold text-white shadow-2xl"
+          style={{background: `var(${colorVar})`, fontSize:'9rem', lineHeight:1}}
+        >
+          {symbol}
+        </div>
+        <h2 className="font-serif text-5xl md:text-6xl font-bold mb-3" style={{color:'var(--navy)'}}>
+          {team.name} win the tournament!
+        </h2>
+        <p className="font-sans text-2xl mb-3 font-bold" style={{color:'var(--navy)'}}>
+          Final score: {winnerScore}–{loserScore}
+        </p>
+        <p className="font-sans text-xl mb-10" style={{color:'var(--navy)', opacity: 0.7}}>
+          Strong arguments. Sharper exam answers in May. 🎓
+        </p>
+        <div className="flex flex-wrap gap-4 justify-center">
+          <button
+            onClick={onNewTournament}
+            className="pill-btn px-8 py-4 rounded-full font-sans font-bold text-xl text-white shadow-lg"
+            style={{background:'var(--navy)'}}
+          >
+            ↻ New Tournament
+          </button>
+          <button
+            onClick={onReset}
+            className="pill-btn px-8 py-4 rounded-full font-sans font-bold text-xl border-2"
+            style={{borderColor:'var(--navy)', color:'var(--navy)', background:'transparent'}}
+          >
+            🏷  Change Team Names
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
